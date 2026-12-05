@@ -14,6 +14,8 @@ interface TextFieldProps {
   type?: 'text' | 'email' | 'password';
   autoComplete?: HTMLInputAutoCompleteAttribute;
   maxLength?: number;
+  /** For new-password fields: lets Safari generate a password that meets the rules. */
+  passwordRules?: string;
   required?: boolean;
   /** Help text under the field, e.g. password rules. */
   hint?: string;
@@ -29,6 +31,7 @@ export function TextField({
   type = 'text',
   autoComplete,
   maxLength,
+  passwordRules,
   required = false,
   hint,
   error,
@@ -57,6 +60,8 @@ export function TextField({
           onBlur={onBlur}
           autoComplete={autoComplete}
           maxLength={maxLength}
+          // Safari-only attribute, missing from React's types; spread so it is passed through as is.
+          {...{ passwordrules: passwordRules }}
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}

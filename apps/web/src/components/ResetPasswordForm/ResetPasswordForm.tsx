@@ -12,6 +12,7 @@ import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/Button/Button';
 import { TextField } from '@/components/TextField/TextField';
 import { authApi } from '@/lib/api/auth';
+import { NEW_PASSWORD_RULES } from '@/lib/forms/passwordRules';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
 import { useSchemaForm } from '@/lib/forms/useSchemaForm';
 
@@ -56,6 +57,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         type="password"
         autoComplete="new-password"
         maxLength={PASSWORD_MAX_LENGTH}
+        passwordRules={NEW_PASSWORD_RULES}
         required
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
         {...fieldProps('password')}
@@ -65,6 +67,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         type="password"
         autoComplete="new-password"
         maxLength={PASSWORD_MAX_LENGTH}
+        passwordRules={NEW_PASSWORD_RULES}
         required
         {...fieldProps('confirmPassword')}
       />

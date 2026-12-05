@@ -31,6 +31,14 @@ describe('SignUpForm', () => {
     vi.mocked(authApi.signUp).mockResolvedValue();
   });
 
+  it('lets password managers suggest a strong password for this login', () => {
+    const { email, password } = setup();
+
+    expect(email).toHaveAttribute('autocomplete', 'email');
+    expect(password).toHaveAttribute('autocomplete', 'new-password');
+    expect(password).toHaveAttribute('passwordrules', 'minlength: 8; maxlength: 128;');
+  });
+
   it('explains the password rule up front', () => {
     const { password } = setup();
 

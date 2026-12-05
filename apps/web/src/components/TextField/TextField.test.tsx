@@ -23,6 +23,21 @@ describe('TextField', () => {
     expect(input).toHaveAccessibleDescription('We never share it Enter a valid email address');
   });
 
+  it('passes password rules to the input for Safari', () => {
+    render(
+      <TextField
+        label="Password"
+        name="password"
+        type="password"
+        value=""
+        onChange={vi.fn()}
+        passwordRules="minlength: 8;"
+      />,
+    );
+
+    expect(screen.getByLabelText('Password')).toHaveAttribute('passwordrules', 'minlength: 8;');
+  });
+
   it('is not marked invalid without an error', () => {
     render(<TextField label="Name" name="name" value="" onChange={vi.fn()} />);
 

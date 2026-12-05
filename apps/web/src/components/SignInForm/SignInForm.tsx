@@ -44,7 +44,8 @@ export function SignInForm({ next }: SignInFormProps) {
         <TextField
           label="Email"
           type="email"
-          // "webauthn" lets the browser offer saved passkeys in this field's autofill.
+          // "email" lets the browser fill the address; "webauthn" adds saved passkeys to this
+          // field's autofill.
           autoComplete="email webauthn"
           maxLength={EMAIL_MAX_LENGTH}
           required

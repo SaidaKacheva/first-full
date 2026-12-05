@@ -53,6 +53,17 @@ the production domain; passkeys created on the web are bound to it.
   Shells that keep a session alive for weeks will see "sign out and sign in again before adding a
   passkey"; that is intended.
 
+## Saved and generated passwords
+
+- The sign-up and reset forms mark the new password with `autocomplete="new-password"` and Safari's
+  `passwordrules`; the email field is `autocomplete="email"` (with `webauthn` on sign-in). Browsers use this to suggest a
+  strong password and save it.
+- **iOS (WKWebView):** password suggestions and saving to iCloud Keychain work only with the same
+  `webcredentials:<domain>` Associated Domains entitlement that passkeys need.
+- **Android (System WebView):** suggestions come from the device's autofill service (e.g. Google
+  Password Manager) and are often unavailable inside WebViews; strong password generation may not
+  appear at all. Users can still type their own password.
+
 ## Email links (verification and password reset)
 
 - Verification and reset emails contain links to the web domain (`/verify-email`, `/reset-password`).
