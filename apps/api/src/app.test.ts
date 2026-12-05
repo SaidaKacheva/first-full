@@ -1,7 +1,8 @@
 import { ERROR_CODE, type Todo } from '@full/shared';
+import type { RequestHandler } from 'express';
 import { pino } from 'pino';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { createApp } from './app.js';
 import { HttpError } from './errors/HttpError.js';
@@ -31,10 +32,14 @@ function createServiceMock() {
 describe('app', () => {
   let service: ReturnType<typeof createServiceMock>;
   let app: ReturnType<typeof createApp>;
+  let authHandler: Mock<RequestHandler>;
 
   beforeEach(() => {
     service = createServiceMock();
-    app = createApp({ logger: pino({ level: 'silent' }), todosService: service });
+    authHandler = vi.fn<RequestHandler>((_req, res) => {
+      res.json({ handledBy: 'auth' });
+    });
+    app = createApp({ logger: pino({ level: 'silent' }), todosService: service, authHandler });
   });
 
   it('GET /api/health responds ok', async () => {
@@ -101,6 +106,15 @@ describe('app', () => {
     const response = await request(app).delete(`/api/todos/${ID}`);
 
     expect(response.status).toBe(204);
+  });
+
+  it('routes /api/auth/* to the auth handler with the body unparsed', async () => {
+    const response = await request(app).post('/api/auth/sign-in/email').send({ email: 'a@b.c' });
+
+    expect(response.body).toEqual({ handledBy: 'auth' });
+    const [req] = authHandler.mock.calls[0] ?? [];
+    // express.json() must not consume the stream before Better Auth reads it.
+    expect(req?.body).toBeUndefined();
   });
 
   it('responds 404 for unknown routes', async () => {

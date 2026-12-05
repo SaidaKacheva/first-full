@@ -1,20 +1,12 @@
 import { ERROR_CODE, type Todo } from '@full/shared';
-import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { createApp } from '../../src/app.js';
-import { createPrismaClient } from '../../src/db/prisma.js';
-import { createPrismaTodosRepository } from '../../src/modules/todos/todos.repository.js';
-import { createTodosService } from '../../src/modules/todos/todos.service.js';
+import { createTestApp } from './support/testApp.js';
 
 const MISSING_ID = '00000000-0000-4000-8000-000000000000';
 
-const prisma = createPrismaClient(process.env.TEST_DATABASE_URL ?? '');
-const app = createApp({
-  logger: pino({ level: 'silent' }),
-  todosService: createTodosService(createPrismaTodosRepository(prisma)),
-});
+const { app, prisma } = createTestApp();
 
 async function createTodo(title: string): Promise<Todo> {
   const response = await request(app).post('/api/todos').send({ title }).expect(201);

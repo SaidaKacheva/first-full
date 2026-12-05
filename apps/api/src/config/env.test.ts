@@ -3,22 +3,35 @@ import { describe, expect, it } from 'vitest';
 import { parseEnv } from './env.js';
 
 const DATABASE_URL = 'postgresql://app:app@localhost:5432/app';
+const REQUIRED = {
+  DATABASE_URL,
+  APP_URL: 'http://localhost:3000',
+  BETTER_AUTH_SECRET: 'a'.repeat(32),
+  SMTP_URL: 'smtp://localhost:1025',
+  MAIL_FROM: 'Full <no-reply@localhost>',
+};
 
 describe('parseEnv', () => {
   it('applies defaults for optional variables', () => {
-    expect(parseEnv({ DATABASE_URL })).toEqual({
+    expect(parseEnv(REQUIRED)).toEqual({
+      ...REQUIRED,
       NODE_ENV: 'development',
       API_PORT: 4000,
-      DATABASE_URL,
       LOG_LEVEL: 'info',
     });
   });
 
   it('coerces the port to a number', () => {
-    expect(parseEnv({ DATABASE_URL, API_PORT: '5000' }).API_PORT).toBe(5000);
+    expect(parseEnv({ ...REQUIRED, API_PORT: '5000' }).API_PORT).toBe(5000);
   });
 
   it('throws a readable error when DATABASE_URL is missing', () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it('rejects a short auth secret', () => {
+    expect(() => parseEnv({ ...REQUIRED, BETTER_AUTH_SECRET: 'short' })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
   });
 });

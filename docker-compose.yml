@@ -32,5 +32,12 @@ services:
       timeout: 3s
       retries: 20
 
+  # Local SMTP server that catches every email; web UI and API on http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
 volumes:
   postgres-data:
