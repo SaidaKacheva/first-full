@@ -14,7 +14,7 @@
     "dev": "yarn workspace @full/shared build && concurrently -n shared,api,web -c gray,blue,magenta \"yarn workspace @full/shared dev\" \"yarn workspace @full/api dev\" \"yarn workspace @full/web dev\"",
     "build": "yarn workspace @full/shared build && yarn workspace @full/api build && yarn workspace @full/web build",
     "typecheck": "yarn workspace @full/shared build && yarn workspaces run typecheck",
-    "codegen": "yarn workspace @full/shared build && yarn workspace @full/api db:generate",
+    "codegen": "yarn workspace @full/shared build && yarn workspace @full/api db:generate && yarn workspace @full/web next typegen",
     "lint": "yarn codegen && eslint . --max-warnings=0",
     "lint:fix": "yarn codegen && eslint . --fix",
     "format": "prettier --write .",
