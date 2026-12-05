@@ -38,3 +38,12 @@ Next.js sends the security headers itself: a per-request Content-Security-Policy
   they receive, so a second one would block the Next.js scripts.
 - **Serve the site over HTTPS only.** HSTS (`max-age` one year, subdomains included) is sent in
   production; make sure every subdomain supports HTTPS before going live.
+
+## Security event logs
+
+The API writes sign-ins (success and failure), sign-outs, password changes and resets, and role
+changes to the regular pino log, with a `securityEvent` field (values in `SECURITY_EVENT`,
+`apps/api/src/modules/auth/securityEvents.ts`). Failures are logged at `warn`. Keep these logs in the
+log store long enough for incident investigation and alert on spikes of `sign_in_failed` or any
+`role_changed`. Failed sign-ins and reset requests include the email that was typed, so treat the
+log store as personal data.

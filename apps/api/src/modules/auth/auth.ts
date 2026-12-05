@@ -18,6 +18,12 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { MailMessage, Mailer } from '../../mail/mailer.js';
 
 import { resetPasswordMessage, verifyEmailMessage } from './auth.emails.js';
+import {
+  SECURITY_EVENT,
+  createSecurityEventAfterHook,
+  createSecurityEventBeforeHook,
+  logSecurityEvent,
+} from './securityEvents.js';
 
 const APP_NAME = 'Full';
 const PASSKEY_REGISTER_PATH = '/passkey/verify-registration';
@@ -61,6 +67,9 @@ export function createAuth({
     });
   };
 
+  const logSecurityEventBefore = createSecurityEventBeforeHook(logger);
+  const logSecurityEventAfter = createSecurityEventAfterHook(logger);
+
   return betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
@@ -85,6 +94,14 @@ export function createAuth({
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => {
         sendInBackground(resetPasswordMessage(user.email, url));
+        return Promise.resolve();
+      },
+      // The reset endpoint only sees the token, so the user is known here and not in the hook.
+      onPasswordReset: ({ user }, request) => {
+        const ip = env.TRUSTED_IP_HEADER
+          ? (request?.headers.get(env.TRUSTED_IP_HEADER) ?? undefined)
+          : undefined;
+        logSecurityEvent(logger, SECURITY_EVENT.PasswordReset, { userId: user.id, ip });
         return Promise.resolve();
       },
     },
@@ -115,19 +132,24 @@ export function createAuth({
       },
     },
     hooks: {
-      before: createAuthMiddleware((ctx): Promise<{ context: { body: object } } | undefined> => {
-        const body: unknown = ctx.body;
-        const name =
-          typeof body === 'object' && body !== null && 'name' in body ? body.name : undefined;
-        // Registration names are optional; renaming requires one.
-        const validates =
-          (ctx.path === PASSKEY_REGISTER_PATH && name !== undefined) ||
-          ctx.path === PASSKEY_RENAME_PATH;
-        if (!validates) return Promise.resolve(undefined);
+      before: createAuthMiddleware(
+        async (ctx): Promise<{ context: { body: object } } | undefined> => {
+          await logSecurityEventBefore(ctx);
 
-        const validName = validatedName(passkeyNameSchema, name);
-        return Promise.resolve({ context: { body: { ...(body as object), name: validName } } });
-      }),
+          const body: unknown = ctx.body;
+          const name =
+            typeof body === 'object' && body !== null && 'name' in body ? body.name : undefined;
+          // Registration names are optional; renaming requires one.
+          const validates =
+            (ctx.path === PASSKEY_REGISTER_PATH && name !== undefined) ||
+            ctx.path === PASSKEY_RENAME_PATH;
+          if (!validates) return undefined;
+
+          const validName = validatedName(passkeyNameSchema, name);
+          return { context: { body: { ...(body as object), name: validName } } };
+        },
+      ),
+      after: createAuthMiddleware(logSecurityEventAfter),
     },
     rateLimit: {
       enabled: rateLimit,
