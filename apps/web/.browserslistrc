@@ -1,0 +1,8 @@
+# Native shells: iOS 16+ (WKWebView = Safari engine) and Android 10+ (System WebView, updated via Google Play).
+ios_saf >= 16
+and_chr >= 100
+# Regular desktop browsers.
+last 2 Chrome versions
+last 2 Firefox versions
+last 2 Safari versions
+last 2 Edge versions

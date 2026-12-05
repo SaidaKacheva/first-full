@@ -1,0 +1,53 @@
+@use '../../../../styles/variables' as *;
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: $space-3;
+  min-width: 0;
+  min-height: $tap-target-min;
+  cursor: pointer;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.completed {
+  color: $color-text-muted;
+  text-decoration: line-through;
+}
+
+.removeButton {
+  flex-shrink: 0;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  border: none;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: 22px;
+  cursor: pointer;
+
+  &:hover {
+    color: $color-danger;
+  }
+}

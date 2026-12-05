@@ -1,0 +1,40 @@
+@use '../../../../styles/variables' as *;
+
+.form {
+  display: flex;
+  gap: $space-2;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: $tap-target-min;
+  padding: 0 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  outline: none;
+
+  &:focus-visible {
+    border-color: $color-primary;
+  }
+}
+
+.button {
+  flex-shrink: 0;
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border: none;
+  border-radius: $radius;
+  background: $color-primary;
+  color: #fff;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

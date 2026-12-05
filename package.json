@@ -1,0 +1,52 @@
+{
+  "name": "full",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspace @full/shared build && concurrently -n shared,api,web -c gray,blue,magenta \"yarn workspace @full/shared dev\" \"yarn workspace @full/api dev\" \"yarn workspace @full/web dev\"",
+    "build": "yarn workspace @full/shared build && yarn workspace @full/api build && yarn workspace @full/web build",
+    "typecheck": "yarn workspace @full/shared build && yarn workspaces run typecheck",
+    "codegen": "yarn workspace @full/shared build && yarn workspace @full/api db:generate",
+    "lint": "yarn codegen && eslint . --max-warnings=0",
+    "lint:fix": "yarn codegen && eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "yarn workspace @full/shared build && yarn workspaces run test",
+    "test:integration": "yarn workspace @full/shared build && yarn workspace @full/api test:integration",
+    "test:e2e": "yarn workspace @full/shared build && yarn workspace @full/web test:e2e",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "yarn workspace @full/api db:migrate",
+    "postinstall": "yarn codegen",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "^4",
+    "eslint-plugin-import-x": "^4.19.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "eslint-plugin-testing-library": "^7.16.3",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+// Safe-area insets for notches and home indicators; require `viewport-fit=cover` (set in layout).
+@mixin safe-area-padding($base: 0px) {
+  padding-top: calc(#{$base} + env(safe-area-inset-top));
+  padding-right: calc(#{$base} + env(safe-area-inset-right));
+  padding-bottom: calc(#{$base} + env(safe-area-inset-bottom));
+  padding-left: calc(#{$base} + env(safe-area-inset-left));
+}
+
+// `dvh` follows the visible viewport when mobile browser/WebView toolbars show or hide.
+@mixin full-viewport-height {
+  min-height: 100vh;
+  min-height: 100dvh;
+}

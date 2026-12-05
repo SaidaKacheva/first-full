@@ -1,0 +1,56 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.page {
+  @include full-viewport-height;
+  @include safe-area-padding($space-4);
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  margin-top: $space-6;
+  padding: $space-6;
+  border-radius: $radius;
+  background: $color-surface;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.title {
+  margin: 0 0 $space-4;
+  font-size: 28px;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.list {
+  margin: $space-4 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.errorState {
+  margin-top: $space-4;
+  color: $color-danger;
+}
+
+.inlineError {
+  margin: $space-3 0 0;
+  color: $color-danger;
+}
+
+.retryButton {
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  cursor: pointer;
+}
