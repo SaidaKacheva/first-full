@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const ERROR_CODE = {
   ValidationError: 'VALIDATION_ERROR',
+  Unauthorized: 'UNAUTHORIZED',
+  Forbidden: 'FORBIDDEN',
   NotFound: 'NOT_FOUND',
   InternalError: 'INTERNAL_ERROR',
 } as const;

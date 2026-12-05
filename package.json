@@ -25,6 +25,7 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "yarn workspace @full/api db:migrate",
+    "admin:create": "yarn workspace @full/api admin:create",
     "postinstall": "yarn codegen",
     "prepare": "husky"
   },

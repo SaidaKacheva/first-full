@@ -5,6 +5,9 @@ import { createApp } from '../../../src/app.js';
 import { createPrismaClient } from '../../../src/db/prisma.js';
 import type { MailMessage, Mailer } from '../../../src/mail/mailer.js';
 import { createAuth } from '../../../src/modules/auth/auth.js';
+import { createGetSessionUser } from '../../../src/modules/auth/session.js';
+import { createPrismaProfileRepository } from '../../../src/modules/profile/profile.repository.js';
+import { createProfileService } from '../../../src/modules/profile/profile.service.js';
 import { createPrismaTodosRepository } from '../../../src/modules/todos/todos.repository.js';
 import { createTodosService } from '../../../src/modules/todos/todos.service.js';
 
@@ -46,6 +49,8 @@ export function createTestApp({ rateLimit = false }: { rateLimit?: boolean } = {
     logger,
     todosService: createTodosService(createPrismaTodosRepository(prisma)),
     authHandler: toNodeHandler(auth),
+    getSessionUser: createGetSessionUser(auth),
+    profileService: createProfileService(createPrismaProfileRepository(prisma)),
   });
 
   return { app, prisma, mailer, auth };

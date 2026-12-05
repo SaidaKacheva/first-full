@@ -1,6 +1,13 @@
 import { passkey } from '@better-auth/passkey';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USER_ROLE,
+  displayNameSchema,
+} from '@full/shared';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { APIError } from 'better-auth/api';
 import { admin, haveIBeenPwned } from 'better-auth/plugins';
 import type { Logger } from 'pino';
 
@@ -20,6 +27,18 @@ export interface AuthDependencies {
   /** Overrides for tests: both default to on outside the test environment. */
   rateLimit?: boolean;
   checkPwnedPasswords?: boolean;
+}
+
+// Better Auth does not validate names, so the shared rule is applied on every write path:
+// sign-up, the built-in /update-user and admin user creation.
+function validatedName(name: unknown): string {
+  const result = displayNameSchema.safeParse(name);
+  if (!result.success) {
+    throw new APIError('BAD_REQUEST', {
+      message: result.error.issues[0]?.message ?? 'Invalid name',
+    });
+  }
+  return result.data;
 }
 
 export function createAuth({
@@ -53,7 +72,8 @@ export function createAuth({
     },
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 8,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
+      maxPasswordLength: PASSWORD_MAX_LENGTH,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => {
         sendInBackground(resetPasswordMessage(user.email, url));
@@ -68,13 +88,28 @@ export function createAuth({
         return Promise.resolve();
       },
     },
+    databaseHooks: {
+      user: {
+        create: {
+          before: (user) => Promise.resolve({ data: { ...user, name: validatedName(user.name) } }),
+        },
+        update: {
+          before: (user) =>
+            Promise.resolve(
+              user.name === undefined
+                ? undefined
+                : { data: { ...user, name: validatedName(user.name) } },
+            ),
+        },
+      },
+    },
     rateLimit: {
       enabled: rateLimit,
       // Shared across API instances and restarts, unlike the in-memory default.
       storage: 'database',
     },
     plugins: [
-      admin({ defaultRole: 'user', adminRoles: ['admin'] }),
+      admin({ defaultRole: USER_ROLE.User, adminRoles: [USER_ROLE.Admin] }),
       passkey({ rpID: new URL(env.APP_URL).hostname, rpName: APP_NAME, origin: env.APP_URL }),
       haveIBeenPwned({ enabled: checkPwnedPasswords }),
     ],
