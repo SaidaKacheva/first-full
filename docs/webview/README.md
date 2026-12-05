@@ -13,3 +13,4 @@ implementing a shell.
 | File                 | Topic                                                                    |
 | -------------------- | ------------------------------------------------------------------------ |
 | [auth.md](./auth.md) | Session cookies, passkeys (WebAuthn), email links for verification/reset |
+| [csp.md](./csp.md)   | Content-Security-Policy, security headers, injecting bridge code         |

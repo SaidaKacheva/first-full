@@ -1,5 +1,5 @@
 import { toNodeHandler } from 'better-auth/node';
-import { pino } from 'pino';
+import { pino, type Logger } from 'pino';
 
 import { createApp } from '../../../src/app.js';
 import { createPrismaClient } from '../../../src/db/prisma.js';
@@ -32,9 +32,9 @@ function createMemoryMailer(): MemoryMailer {
 export function createTestApp({
   rateLimit = false,
   trustedIpHeader,
-}: { rateLimit?: boolean; trustedIpHeader?: string } = {}) {
+  logger = pino({ level: 'silent' }),
+}: { rateLimit?: boolean; trustedIpHeader?: string; logger?: Logger } = {}) {
   const prisma = createPrismaClient(process.env.TEST_DATABASE_URL ?? '');
-  const logger = pino({ level: 'silent' });
   const mailer = createMemoryMailer();
   const auth = createAuth({
     prisma,

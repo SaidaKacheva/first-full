@@ -1,5 +1,6 @@
 import type { Todo } from '@full/shared';
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './support/test';
 
 test.beforeEach(async ({ request }) => {
   // Start every test from an empty list; goes through the same /api proxy as the browser.

@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { open, signUp } from './support/auth';
 import { uniqueEmail } from './support/mailpit';
+import { expect, test } from './support/test';
 
 // Runs on the Chromium projects only (see playwright.config.ts): the virtual authenticator comes
 // from the Chrome DevTools Protocol, and WebKit has no equivalent in Playwright.
