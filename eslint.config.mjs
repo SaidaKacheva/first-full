@@ -23,6 +23,8 @@ export default defineConfig(
     '**/playwright-report/',
     '**/test-results/',
     'apps/api/src/generated/',
+    // Claude Code session worktrees: full copies of this repository.
+    '.claude/worktrees/',
   ]),
 
   // Base rules for every TypeScript file in the monorepo.
