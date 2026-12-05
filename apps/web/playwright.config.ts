@@ -32,7 +32,12 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
     // Closest approximations of the native WebViews: WKWebView (iOS) and Android System WebView.
-    { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
+    {
+      name: 'mobile-safari',
+      use: { ...devices['iPhone 15'] },
+      // Passkey tests need Chromium's virtual WebAuthn authenticator.
+      testIgnore: /passkey\.spec\.ts/,
+    },
     { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
   ],
   webServer: [
@@ -40,7 +45,16 @@ export default defineConfig({
       name: 'api',
       command: 'yarn --cwd ../api prisma migrate deploy && yarn --cwd ../api tsx src/server.ts',
       url: `http://localhost:${API_PORT}/api/health`,
-      env: { DATABASE_URL: testDatabaseUrl, API_PORT: String(API_PORT), LOG_LEVEL: 'warn' },
+      env: {
+        DATABASE_URL: testDatabaseUrl,
+        API_PORT: String(API_PORT),
+        LOG_LEVEL: 'warn',
+        // Auth links, cookies and the Origin check must match the E2E web server.
+        APP_URL: WEB_URL,
+        // Turns off rate limiting (all projects sign in from one IP) and the online breached
+        // password check (tests must not depend on a third-party service).
+        NODE_ENV: 'test',
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

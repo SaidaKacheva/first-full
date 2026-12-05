@@ -1,10 +1,13 @@
-import { ERROR_CODE, type Todo } from '@full/shared';
+import { ERROR_CODE, USER_ROLE, type Profile, type Todo } from '@full/shared';
+import type { RequestHandler } from 'express';
 import { pino } from 'pino';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { createApp } from './app.js';
 import { HttpError } from './errors/HttpError.js';
+import type { GetSessionUser, SessionUser } from './modules/auth/session.js';
+import type { ProfileService } from './modules/profile/profile.service.js';
 import type { TodosService } from './modules/todos/todos.service.js';
 
 const ID = '7f1c1a52-3a3c-4b8e-9a43-1f1f0b7f3a11';
@@ -16,6 +19,23 @@ const todo: Todo = {
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
 };
+
+const sessionUser: SessionUser = { id: ID, email: 'alice@example.com', role: USER_ROLE.User };
+
+const profile: Profile = {
+  id: ID,
+  email: 'alice@example.com',
+  displayName: 'Alice',
+  role: USER_ROLE.User,
+  emailVerified: false,
+};
+
+function createProfileServiceMock() {
+  return {
+    get: vi.fn<ProfileService['get']>(),
+    update: vi.fn<ProfileService['update']>(),
+  } satisfies ProfileService;
+}
 
 function createServiceMock() {
   return {
@@ -31,10 +51,24 @@ function createServiceMock() {
 describe('app', () => {
   let service: ReturnType<typeof createServiceMock>;
   let app: ReturnType<typeof createApp>;
+  let authHandler: Mock<RequestHandler>;
+  let getSessionUser: Mock<GetSessionUser>;
+  let profileService: ReturnType<typeof createProfileServiceMock>;
 
   beforeEach(() => {
     service = createServiceMock();
-    app = createApp({ logger: pino({ level: 'silent' }), todosService: service });
+    authHandler = vi.fn<RequestHandler>((_req, res) => {
+      res.json({ handledBy: 'auth' });
+    });
+    getSessionUser = vi.fn<GetSessionUser>().mockResolvedValue(null);
+    profileService = createProfileServiceMock();
+    app = createApp({
+      logger: pino({ level: 'silent' }),
+      todosService: service,
+      authHandler,
+      getSessionUser,
+      profileService,
+    });
   });
 
   it('GET /api/health responds ok', async () => {
@@ -101,6 +135,63 @@ describe('app', () => {
     const response = await request(app).delete(`/api/todos/${ID}`);
 
     expect(response.status).toBe(204);
+  });
+
+  it('routes /api/auth/* to the auth handler with the body unparsed', async () => {
+    const response = await request(app).post('/api/auth/sign-in/email').send({ email: 'a@b.c' });
+
+    expect(response.body).toEqual({ handledBy: 'auth' });
+    const [req] = authHandler.mock.calls[0] ?? [];
+    // express.json() must not consume the stream before Better Auth reads it.
+    expect(req?.body).toBeUndefined();
+  });
+
+  describe('/api/profile', () => {
+    it('responds 401 without a session', async () => {
+      const response = await request(app).get('/api/profile');
+
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe(ERROR_CODE.Unauthorized);
+      expect(profileService.get).not.toHaveBeenCalled();
+    });
+
+    it('GET returns the signed-in user profile', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      profileService.get.mockResolvedValue(profile);
+
+      const response = await request(app).get('/api/profile');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(profile);
+      expect(profileService.get).toHaveBeenCalledWith(ID);
+    });
+
+    it('PATCH updates the display name of the signed-in user', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      profileService.update.mockResolvedValue({ ...profile, displayName: 'Alicia' });
+
+      const response = await request(app).patch('/api/profile').send({ displayName: ' Alicia ' });
+
+      expect(response.status).toBe(200);
+      expect(profileService.update).toHaveBeenCalledWith(ID, { displayName: 'Alicia' });
+    });
+
+    it('PATCH rejects an invalid display name with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app).patch('/api/profile').send({ displayName: '' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe(ERROR_CODE.ValidationError);
+      expect(profileService.update).not.toHaveBeenCalled();
+    });
+
+    it('PATCH responds 401 without a session', async () => {
+      const response = await request(app).patch('/api/profile').send({ displayName: 'Alicia' });
+
+      expect(response.status).toBe(401);
+      expect(profileService.update).not.toHaveBeenCalled();
+    });
   });
 
   it('responds 404 for unknown routes', async () => {

@@ -12,15 +12,19 @@
     "test:integration": "prisma generate && vitest run --project integration",
     "test:coverage": "prisma generate && vitest run --coverage",
     "db:migrate": "prisma migrate dev",
+    "admin:create": "tsx --env-file-if-exists=../../.env src/cli/createAdmin.ts",
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@full/shared": "0.1.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
+    "nodemailer": "^10.6.3",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
@@ -28,6 +32,7 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "pino-pretty": "^13.2.0",

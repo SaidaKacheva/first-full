@@ -113,6 +113,8 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     settings: { next: { rootDir: 'apps/web' } },
     rules: {
+      // React escapes rendered text; raw HTML injection is the main XSS hole, so it is banned.
+      'react/no-danger': 'error',
       // Native WebView shells do not support these reliably; see CLAUDE.md "WebView compatibility".
       'no-alert': 'error',
       'no-restricted-properties': [

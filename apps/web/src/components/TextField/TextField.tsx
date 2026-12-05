@@ -1,0 +1,97 @@
+'use client';
+
+import { clsx } from 'clsx';
+import { useId, useState, type ChangeEvent, type HTMLInputAutoCompleteAttribute } from 'react';
+
+import styles from './TextField.module.scss';
+
+interface TextFieldProps {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: () => void;
+  type?: 'text' | 'email' | 'password';
+  autoComplete?: HTMLInputAutoCompleteAttribute;
+  maxLength?: number;
+  /** For new-password fields: lets Safari generate a password that meets the rules. */
+  passwordRules?: string;
+  required?: boolean;
+  /** Help text under the field, e.g. password rules. */
+  hint?: string;
+  error?: string | undefined;
+}
+
+export function TextField({
+  label,
+  name,
+  value,
+  onChange,
+  onBlur,
+  type = 'text',
+  autoComplete,
+  maxLength,
+  passwordRules,
+  required = false,
+  hint,
+  error,
+}: TextFieldProps) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const isPassword = type === 'password';
+  const describedBy = clsx(hint && hintId, error && errorId) || undefined;
+
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <div className={styles.control}>
+        <input
+          id={id}
+          className={clsx(styles.input, error && styles.inputInvalid)}
+          name={name}
+          type={isPassword && isPasswordVisible ? 'text' : type}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          autoComplete={autoComplete}
+          maxLength={maxLength}
+          // Safari-only attribute, missing from React's types; spread so it is passed through as is.
+          {...{ passwordrules: passwordRules }}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          // Emails and passwords must reach the server exactly as typed.
+          autoCapitalize={type === 'text' ? undefined : 'none'}
+          autoCorrect={type === 'text' ? undefined : 'off'}
+          spellCheck={type === 'text' ? undefined : false}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setIsPasswordVisible((visible) => !visible)}
+            aria-controls={id}
+            aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+          >
+            {isPasswordVisible ? 'Hide' : 'Show'}
+          </button>
+        )}
+      </div>
+      {hint && (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -33,6 +33,8 @@ apps/web/           Next.js app
   src/styles/       SCSS variables and mixins only (no classes)
   e2e/              Playwright specs
 packages/shared/    zod schemas + inferred types shared by api and web (DTOs, error codes)
+docs/deployment.md  production environment requirements (reverse proxy, required variables)
+docs/webview/       notes for the future iOS/Android shells (see "WebView compatibility")
 ```
 
 ## Commands
@@ -61,7 +63,8 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 
 ## General code style
 
-- Write all code, comments, identifiers, commit messages and docs in **English**.
+- Write all code, comments, identifiers, commit messages and docs in **English**. All user-facing text
+  (UI labels, validation and error messages, emails) is English too.
 - Comments explain **why**, not what. Do not leave commented-out code or TODOs without context.
 - TypeScript is strict. No `any`, no `@ts-ignore`; use `unknown` + narrowing. Avoid non-null `!`.
 - Prefer named exports. Default exports only where a framework requires them (Next.js pages/layouts, config files).
@@ -111,6 +114,11 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 - Accessibility: semantic elements, labels for every control, `role="alert"` for errors,
   tap targets >= 44px (`$tap-target-min`).
 - Always handle loading, empty, error and offline states.
+- Autofill: every input gets the `autocomplete` token that matches what the user types there — an
+  email field is always `autocomplete="email"` (add `webauthn` on sign-in for passkeys), never
+  `username`; new passwords use `new-password`, existing ones `current-password`. Do not change a
+  field's token to help password managers if it changes what the browser fills in. Check every
+  `autocomplete` change in a real browser before calling it done.
 
 ### Components and styles
 
@@ -125,7 +133,19 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 ## WebView compatibility
 
 The production app is loaded by remote URL inside iOS WKWebView (iOS 16+) and Android System WebView
-(Android 10+, see `apps/web/.browserslistrc`). Treat these as hard rules:
+(Android 10+, see `apps/web/.browserslistrc`).
+
+The native shells do not exist yet. Until they do:
+
+- Do not build shell-specific work (new native bridge messages, WebView-only flows, native fallbacks)
+  unless explicitly asked. Every feature must still respect the constraints below so the shells can
+  wrap it later without a rewrite.
+- Whenever a decision has a caveat that the future shells will need to handle (native entitlements,
+  `.well-known` files, WebView settings, a browser feature WebViews lack, a needed bridge call), record it
+  in `docs/webview/<topic>.md` and list the file in `docs/webview/README.md`. Write what the shell must do,
+  why, and which web code depends on it.
+
+Treat these as hard rules:
 
 - **Viewport and layout:** keep `viewport-fit=cover` in `layout.tsx`; pad edge-to-edge screens with the
   `safe-area-padding` mixin; use `dvh` (`full-viewport-height` mixin) instead of bare `100vh`;
@@ -157,6 +177,9 @@ The production app is loaded by remote URL inside iOS WKWebView (iOS 16+) and An
 
 ## Git
 
-- Branch from `main`; never commit directly to it.
+- This project does not use Jira: no ticket IDs in branches or commits, no Jira labels or transitions.
+- Branch from `main`; never commit directly to it. Name branches `<type>/<short-name>`, where `<type>` is
+  `feature`, `bugfix` or `hotfix` and `<short-name>` is a short kebab-case summary of the change
+  (e.g. `feature/auth`, `bugfix/todo-order`). Agent artifacts for the change go to `.ai/<short-name>/`.
 - Small, atomic commits with imperative messages. Never commit without being asked to.
 - The pre-commit hook runs ESLint and Prettier on staged files; do not bypass it with `--no-verify`.

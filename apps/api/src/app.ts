@@ -1,19 +1,32 @@
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import type { GetSessionUser } from './modules/auth/session.js';
+import { createProfileRouter } from './modules/profile/profile.router.js';
+import type { ProfileService } from './modules/profile/profile.service.js';
 import { createTodosRouter } from './modules/todos/todos.router.js';
 import type { TodosService } from './modules/todos/todos.service.js';
 
 export interface AppDependencies {
   logger: Logger;
   todosService: TodosService;
+  /** Better Auth's Node handler (`toNodeHandler(auth)`); it parses request bodies itself. */
+  authHandler: RequestHandler;
+  getSessionUser: GetSessionUser;
+  profileService: ProfileService;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
-export function createApp({ logger, todosService }: AppDependencies): Express {
+export function createApp({
+  logger,
+  todosService,
+  authHandler,
+  getSessionUser,
+  profileService,
+}: AppDependencies): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -22,12 +35,15 @@ export function createApp({ logger, todosService }: AppDependencies): Express {
 
   app.use(helmet());
   app.use(pinoHttp({ logger }));
+  // Must come before express.json(): Better Auth reads the raw body stream itself.
+  app.all('/api/auth/*splat', authHandler);
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
   app.use('/api/todos', createTodosRouter(todosService));
+  app.use('/api/profile', createProfileRouter(profileService, getSessionUser));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

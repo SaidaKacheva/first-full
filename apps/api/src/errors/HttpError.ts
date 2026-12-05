@@ -11,6 +11,14 @@ export class HttpError extends Error {
     this.name = 'HttpError';
   }
 
+  static unauthorized(message = 'Authentication required'): HttpError {
+    return new HttpError(401, ERROR_CODE.Unauthorized, message);
+  }
+
+  static forbidden(message = 'Not allowed'): HttpError {
+    return new HttpError(403, ERROR_CODE.Forbidden, message);
+  }
+
   static notFound(message = 'Resource not found'): HttpError {
     return new HttpError(404, ERROR_CODE.NotFound, message);
   }

@@ -1,0 +1,40 @@
+@use '../../styles/variables' as *;
+
+.header {
+  // Clears the notch / status bar; pages below only pad the other three edges.
+  padding: calc(#{$space-2} + env(safe-area-inset-top))
+    calc(#{$space-4} + env(safe-area-inset-right)) $space-2
+    calc(#{$space-4} + env(safe-area-inset-left));
+  border-bottom: 1px solid $color-border;
+  background: $color-surface;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-4;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.brand,
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: $tap-target-min;
+  color: $color-text;
+  text-decoration: none;
+}
+
+.brand {
+  font-weight: 700;
+}
+
+.link {
+  overflow: hidden;
+  max-width: 60%;
+  color: $color-primary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

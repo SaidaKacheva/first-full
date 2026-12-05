@@ -1,0 +1,29 @@
+@use '../../styles/variables' as *;
+
+.button {
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border-radius: $radius;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  border: none;
+  background: $color-primary;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+}
+
+.secondary {
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+}
