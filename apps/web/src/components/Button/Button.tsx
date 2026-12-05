@@ -10,6 +10,8 @@ interface ButtonProps {
   /** Disables the button while a request runs, so a form cannot be sent twice. */
   isLoading?: boolean;
   disabled?: boolean;
+  /** Accessible name when the visible text alone is ambiguous, e.g. "Delete" in a list. */
+  ariaLabel?: string;
   onClick?: () => void;
 }
 
@@ -19,6 +21,7 @@ export function Button({
   variant = 'primary',
   isLoading = false,
   disabled = false,
+  ariaLabel,
   onClick,
 }: ButtonProps) {
   return (
@@ -27,6 +30,7 @@ export function Button({
       className={clsx(styles.button, styles[variant])}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
+      aria-label={ariaLabel}
       onClick={onClick}
     >
       {children}

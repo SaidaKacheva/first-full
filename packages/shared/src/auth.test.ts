@@ -5,8 +5,10 @@ import {
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PASSKEY_NAME_MAX_LENGTH,
   displayNameSchema,
   emailSchema,
+  passkeyNameSchema,
   passwordSchema,
   resetPasswordSchema,
   signInSchema,
@@ -40,6 +42,19 @@ describe('displayNameSchema', () => {
     ['newline', 'Alice\nBob'],
   ])('rejects a %s', (_label, name) => {
     expect(displayNameSchema.safeParse(name).success).toBe(false);
+  });
+});
+
+describe('passkeyNameSchema', () => {
+  it('trims the name and enforces the length limit', () => {
+    expect(passkeyNameSchema.parse('  Work laptop ')).toBe('Work laptop');
+    expect(passkeyNameSchema.safeParse('a'.repeat(PASSKEY_NAME_MAX_LENGTH + 1)).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects hidden characters', () => {
+    expect(passkeyNameSchema.safeParse('Work\u202Elaptop').success).toBe(false);
   });
 });
 

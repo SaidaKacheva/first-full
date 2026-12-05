@@ -35,6 +35,24 @@ the production domain; passkeys created on the web are bound to it.
   email + password, so the shell is never blocked.
 - **Never change the RP ID** after launch: existing passkeys would stop working.
 
+### What the web app does (implemented)
+
+- **Feature detection:** `src/lib/platform/passkey.ts`. The "Sign in with a passkey" and "Add a
+  passkey" buttons render only when `window.PublicKeyCredential` exists; otherwise the profile says
+  passkeys are not supported on this device.
+- **Autofill (conditional UI):** the sign-in email field has `autocomplete="email webauthn"`, and
+  the page starts a background WebAuthn request when
+  `PublicKeyCredential.isConditionalMediationAvailable()` resolves to true. WebViews often lack
+  this method or return false; the page then simply skips autofill. If a shell implements passkeys
+  through a native bridge instead, it should also report autofill as unavailable.
+- **One request at a time:** the server keeps one WebAuthn challenge per browser. Before the
+  passkey button starts a request, the page cancels the background autofill request
+  (`cancelPasskeyRequest()` in `src/lib/api/auth.ts`). A native bridge implementation must keep the
+  same rule: never run two passkey ceremonies in parallel.
+- **Adding a passkey needs a recent sign-in** (Better Auth's fresh session, 1 day by default).
+  Shells that keep a session alive for weeks will see "sign out and sign in again before adding a
+  passkey"; that is intended.
+
 ## Email links (verification and password reset)
 
 - Verification and reset emails contain links to the web domain (`/verify-email`, `/reset-password`).

@@ -1,0 +1,40 @@
+@use '../../../../styles/variables' as *;
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-3 0;
+  border-bottom: 1px solid $color-border;
+
+  p {
+    margin: 0;
+  }
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+.form,
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.error {
+  color: $color-danger;
+}

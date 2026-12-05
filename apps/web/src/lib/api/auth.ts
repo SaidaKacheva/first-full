@@ -1,7 +1,15 @@
-import type { ForgotPasswordInput, SignInInput, SignUpInput } from '@full/shared';
+import { passkeyClient } from '@better-auth/passkey/client';
+import {
+  passkeySummaryListSchema,
+  type ForgotPasswordInput,
+  type PasskeySummary,
+  type SignInInput,
+  type SignUpInput,
+} from '@full/shared';
+import { WebAuthnAbortService } from '@simplewebauthn/browser';
 import { createAuthClient } from 'better-auth/client';
 
-import { ApiError, NetworkError } from './client';
+import { ApiError, NetworkError, apiRequest } from './client';
 
 // Pages that Better Auth redirects to from emailed links (same origin, see the API config).
 export const VERIFY_EMAIL_PATH = '/verify-email';
@@ -19,12 +27,14 @@ export class AuthError extends Error {
   }
 }
 
-type AuthClient = ReturnType<typeof createAuthClient>;
+const createClient = () => createAuthClient({ basePath: '/api/auth', plugins: [passkeyClient()] });
+
+type AuthClient = ReturnType<typeof createClient>;
 let authClient: AuthClient | undefined;
 
 // Created on first use in the browser, where the same-origin /api/auth base URL is known.
 function getAuthClient(): AuthClient {
-  authClient ??= createAuthClient({ basePath: '/api/auth' });
+  authClient ??= createClient();
   return authClient;
 }
 
@@ -63,6 +73,45 @@ export const authApi = {
 
   resetPassword: (token: string, newPassword: string) =>
     callAuth((client) => client.resetPassword({ token, newPassword })),
+
+  /**
+   * Signs in with a passkey. With `autoFill`, waits for the user to pick a passkey from the
+   * browser's autofill on the email field (conditional UI) instead of opening a dialog.
+   */
+  signInWithPasskey: ({ autoFill = false }: { autoFill?: boolean } = {}) => {
+    // A waiting autofill request must end before a new challenge is issued: the server keeps one
+    // challenge per browser, so an autofill answer arriving later would be rejected.
+    if (!autoFill) cancelPasskeyRequest();
+    return callAuth((client) => client.signIn.passkey({ autoFill }));
+  },
+};
+
+/** Ends a pending passkey request, e.g. autofill when leaving the sign-in page. */
+export function cancelPasskeyRequest(): void {
+  WebAuthnAbortService.cancelCeremony();
+}
+
+export const passkeyApi = {
+  // Plain JSON request: the Better Auth client turns date strings into Date objects, which the
+  // shared schema (describing the JSON on the wire) would reject.
+  list: (): Promise<PasskeySummary[]> =>
+    apiRequest('/auth/passkey/list-user-passkeys', { schema: passkeySummaryListSchema }),
+
+  add: () => callAuth((client) => client.passkey.addPasskey()),
+
+  rename: (id: string, name: string) =>
+    callAuth((client) =>
+      client.$fetch('/passkey/update-passkey', {
+        method: 'POST',
+        body: { id, name },
+        throw: false,
+      }),
+    ),
+
+  remove: (id: string) =>
+    callAuth((client) =>
+      client.$fetch('/passkey/delete-passkey', { method: 'POST', body: { id }, throw: false }),
+    ),
 };
 
 const AUTH_ERROR_MESSAGES: Partial<Record<string, string>> = {
@@ -75,7 +124,28 @@ const AUTH_ERROR_MESSAGES: Partial<Record<string, string>> = {
   INVALID_TOKEN: 'This link is invalid or has expired. Please request a new one.',
   TOKEN_EXPIRED: 'This link is invalid or has expired. Please request a new one.',
   BANNED_USER: 'Your account has been suspended.',
+  // Passkey ceremonies: the user closed the browser dialog or the request timed out.
+  AUTH_CANCELLED: 'Passkey request was cancelled.',
+  REGISTRATION_CANCELLED: 'Passkey request was cancelled.',
+  ERROR_CEREMONY_ABORTED: 'Passkey request was cancelled.',
+  PREVIOUSLY_REGISTERED: 'This passkey is already added to your account.',
+  ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: 'This passkey is already added to your account.',
+  AUTHENTICATION_FAILED: 'This passkey was not recognized. Try another way to sign in.',
+  PASSKEY_NOT_FOUND: 'This passkey was not recognized. Try another way to sign in.',
+  // Adding a passkey requires a recent sign-in, so a stolen old session cannot add one.
+  SESSION_NOT_FRESH: 'For your security, sign out and sign in again before adding a passkey.',
 };
+
+const CANCELLED_CODES = new Set([
+  'AUTH_CANCELLED',
+  'REGISTRATION_CANCELLED',
+  'ERROR_CEREMONY_ABORTED',
+]);
+
+/** The user dismissed a passkey dialog (or autofill was replaced by another request). */
+export function isPasskeyCancelled(error: unknown): boolean {
+  return error instanceof AuthError && error.code !== undefined && CANCELLED_CODES.has(error.code);
+}
 
 const TOO_MANY_REQUESTS = 429;
 

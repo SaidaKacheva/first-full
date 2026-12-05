@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { AuthCard } from '@/components/AuthCard/AuthCard';
 import { EmailStatus } from '@/components/EmailStatus/EmailStatus';
+import { PasskeyList } from '@/components/PasskeyList/PasskeyList';
 import { ProfileForm } from '@/components/ProfileForm/ProfileForm';
 import { SignOutButton } from '@/components/SignOutButton/SignOutButton';
 import { getCurrentProfile } from '@/lib/api/session.server';
@@ -20,6 +21,7 @@ export default async function ProfilePage() {
     <AuthCard title="Profile">
       <ProfileForm displayName={profile.displayName} />
       <EmailStatus email={profile.email} emailVerified={profile.emailVerified} />
+      <PasskeyList />
       <SignOutButton />
     </AuthCard>
   );

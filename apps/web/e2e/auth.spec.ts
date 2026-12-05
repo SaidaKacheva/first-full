@@ -1,29 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { PASSWORD, open, signUp } from './support/auth';
 import { emailLink, uniqueEmail } from './support/mailpit';
-
-const PASSWORD = 'correct-horse-battery';
-
-// Text typed before React hydrates a controlled input is dropped, so wait for hydration
-// (see HydrationMarker) before filling forms.
-async function open(page: Page, path: string): Promise<void> {
-  await page.goto(path);
-  await expect(page.locator('html[data-hydrated]')).toBeAttached();
-}
-
-async function signUp(page: Page, name: string, email: string): Promise<void> {
-  await open(page, '/sign-up');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/profile');
-}
 
 async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
 const header = (page: Page) => page.getByRole('navigation', { name: 'Main' });
@@ -107,7 +90,7 @@ test('resets a forgotten password through the emailed link', async ({
 test('validates the form before sending it', async ({ page }) => {
   await open(page, '/sign-in');
 
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
   await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('Email is required')).toBeVisible();

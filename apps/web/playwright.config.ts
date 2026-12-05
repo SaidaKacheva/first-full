@@ -32,7 +32,12 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
     // Closest approximations of the native WebViews: WKWebView (iOS) and Android System WebView.
-    { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
+    {
+      name: 'mobile-safari',
+      use: { ...devices['iPhone 15'] },
+      // Passkey tests need Chromium's virtual WebAuthn authenticator.
+      testIgnore: /passkey\.spec\.ts/,
+    },
     { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
   ],
   webServer: [

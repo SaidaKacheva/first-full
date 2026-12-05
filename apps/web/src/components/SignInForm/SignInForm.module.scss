@@ -10,3 +10,21 @@
   margin: 0;
   color: $color-danger;
 }
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.passkey {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.divider {
+  margin: 0;
+  color: $color-text-muted;
+  text-align: center;
+}

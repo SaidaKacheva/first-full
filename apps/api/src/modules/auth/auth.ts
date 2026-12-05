@@ -4,12 +4,14 @@ import {
   PASSWORD_MIN_LENGTH,
   USER_ROLE,
   displayNameSchema,
+  passkeyNameSchema,
 } from '@full/shared';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, haveIBeenPwned } from 'better-auth/plugins';
 import type { Logger } from 'pino';
+import type { z } from 'zod';
 
 import type { Env } from '../../config/env.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
@@ -18,6 +20,8 @@ import type { MailMessage, Mailer } from '../../mail/mailer.js';
 import { resetPasswordMessage, verifyEmailMessage } from './auth.emails.js';
 
 const APP_NAME = 'Full';
+const PASSKEY_REGISTER_PATH = '/passkey/verify-registration';
+const PASSKEY_RENAME_PATH = '/passkey/update-passkey';
 
 export interface AuthDependencies {
   prisma: PrismaClient;
@@ -29,10 +33,10 @@ export interface AuthDependencies {
   checkPwnedPasswords?: boolean;
 }
 
-// Better Auth does not validate names, so the shared rule is applied on every write path:
-// sign-up, the built-in /update-user and admin user creation.
-function validatedName(name: unknown): string {
-  const result = displayNameSchema.safeParse(name);
+// Better Auth does not validate user or passkey names, so the shared rules are applied on every
+// write path: sign-up, the built-in /update-user, admin user creation and the passkey endpoints.
+function validatedName(schema: z.ZodType<string>, name: unknown): string {
+  const result = schema.safeParse(name);
   if (!result.success) {
     throw new APIError('BAD_REQUEST', {
       message: result.error.issues[0]?.message ?? 'Invalid name',
@@ -95,17 +99,35 @@ export function createAuth({
     databaseHooks: {
       user: {
         create: {
-          before: (user) => Promise.resolve({ data: { ...user, name: validatedName(user.name) } }),
+          before: (user) =>
+            Promise.resolve({
+              data: { ...user, name: validatedName(displayNameSchema, user.name) },
+            }),
         },
         update: {
           before: (user) =>
             Promise.resolve(
               user.name === undefined
                 ? undefined
-                : { data: { ...user, name: validatedName(user.name) } },
+                : { data: { ...user, name: validatedName(displayNameSchema, user.name) } },
             ),
         },
       },
+    },
+    hooks: {
+      before: createAuthMiddleware((ctx): Promise<{ context: { body: object } } | undefined> => {
+        const body: unknown = ctx.body;
+        const name =
+          typeof body === 'object' && body !== null && 'name' in body ? body.name : undefined;
+        // Registration names are optional; renaming requires one.
+        const validates =
+          (ctx.path === PASSKEY_REGISTER_PATH && name !== undefined) ||
+          ctx.path === PASSKEY_RENAME_PATH;
+        if (!validates) return Promise.resolve(undefined);
+
+        const validName = validatedName(passkeyNameSchema, name);
+        return Promise.resolve({ context: { body: { ...(body as object), name: validName } } });
+      }),
     },
     rateLimit: {
       enabled: rateLimit,

@@ -4,9 +4,14 @@ import { AuthError, authApi, getAuthErrorMessage } from './auth';
 import { ApiError, NetworkError } from './client';
 
 const signInEmail = vi.fn();
+const signInPasskey = vi.fn();
+const cancelCeremony = vi.hoisted(() => vi.fn());
 
 vi.mock('better-auth/client', () => ({
-  createAuthClient: () => ({ signIn: { email: signInEmail } }),
+  createAuthClient: () => ({ signIn: { email: signInEmail, passkey: signInPasskey } }),
+}));
+vi.mock('@simplewebauthn/browser', () => ({
+  WebAuthnAbortService: { cancelCeremony },
 }));
 
 describe('authApi', () => {
@@ -33,6 +38,30 @@ describe('authApi', () => {
     await expect(authApi.signIn({ email: 'a@b.co', password: 'secret' })).rejects.toBeInstanceOf(
       NetworkError,
     );
+  });
+});
+
+describe('authApi.signInWithPasskey', () => {
+  it('ends a waiting autofill request before starting the passkey dialog', async () => {
+    const calls: string[] = [];
+    cancelCeremony.mockImplementation(() => calls.push('cancel'));
+    signInPasskey.mockImplementation(() => {
+      calls.push('sign-in');
+      return Promise.resolve({ data: {}, error: null });
+    });
+
+    await authApi.signInWithPasskey();
+
+    expect(calls).toEqual(['cancel', 'sign-in']);
+    expect(signInPasskey).toHaveBeenCalledWith({ autoFill: false });
+  });
+
+  it('does not cancel anything when starting autofill', async () => {
+    signInPasskey.mockResolvedValue({ data: {}, error: null });
+
+    await authApi.signInWithPasskey({ autoFill: true });
+
+    expect(cancelCeremony).not.toHaveBeenCalled();
   });
 });
 
