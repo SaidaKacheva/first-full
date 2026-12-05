@@ -2,12 +2,14 @@
 @use '../../styles/mixins' as *;
 
 .page {
-  @include full-viewport-height;
   @include safe-area-padding($space-4);
 
   display: flex;
+  flex: 1;
   justify-content: center;
   align-items: flex-start;
+  // The site header already clears the top safe-area inset.
+  padding-top: $space-4;
 }
 
 .card {

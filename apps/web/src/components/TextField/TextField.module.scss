@@ -1,0 +1,60 @@
+@use '../../styles/variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.control {
+  display: flex;
+  gap: $space-2;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: $tap-target-min;
+  padding: 0 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  outline: none;
+
+  &:focus-visible {
+    border-color: $color-primary;
+  }
+}
+
+.inputInvalid {
+  border-color: $color-danger;
+}
+
+.toggle {
+  flex-shrink: 0;
+  min-width: $tap-target-min;
+  min-height: $tap-target-min;
+  padding: 0 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+.error {
+  margin: 0;
+  color: $color-danger;
+  font-size: 14px;
+}
