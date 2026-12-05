@@ -29,6 +29,19 @@ describe('parseEnv', () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
   });
 
+  it('normalizes the trusted IP header name', () => {
+    expect(parseEnv({ ...REQUIRED, TRUSTED_IP_HEADER: ' X-Real-IP ' }).TRUSTED_IP_HEADER).toBe(
+      'x-real-ip',
+    );
+  });
+
+  it('requires a trusted IP header in production', () => {
+    expect(() => parseEnv({ ...REQUIRED, NODE_ENV: 'production' })).toThrow(/TRUSTED_IP_HEADER/);
+    expect(
+      parseEnv({ ...REQUIRED, NODE_ENV: 'production', TRUSTED_IP_HEADER: 'x-real-ip' }).NODE_ENV,
+    ).toBe('production');
+  });
+
   it('rejects a short auth secret', () => {
     expect(() => parseEnv({ ...REQUIRED, BETTER_AUTH_SECRET: 'short' })).toThrow(
       /BETTER_AUTH_SECRET/,

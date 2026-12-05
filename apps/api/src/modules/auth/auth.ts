@@ -21,7 +21,7 @@ const APP_NAME = 'Full';
 
 export interface AuthDependencies {
   prisma: PrismaClient;
-  env: Pick<Env, 'NODE_ENV' | 'APP_URL' | 'BETTER_AUTH_SECRET'>;
+  env: Pick<Env, 'NODE_ENV' | 'APP_URL' | 'BETTER_AUTH_SECRET' | 'TRUSTED_IP_HEADER'>;
   mailer: Mailer;
   logger: Logger;
   /** Overrides for tests: both default to on outside the test environment. */
@@ -69,6 +69,10 @@ export function createAuth({
       // Better Auth skips the Origin (CSRF) check when it detects a test run; keep it on everywhere
       // so tests exercise the same protection as production.
       disableOriginCheck: false,
+      // Only the header named in TRUSTED_IP_HEADER is trusted; Better Auth's default
+      // (x-forwarded-for) would accept whatever the client sends through the Next.js proxy.
+      // Without it (development, tests) all requests share one rate-limit bucket.
+      ipAddress: { ipAddressHeaders: env.TRUSTED_IP_HEADER ? [env.TRUSTED_IP_HEADER] : [] },
     },
     emailAndPassword: {
       enabled: true,

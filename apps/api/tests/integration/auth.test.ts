@@ -137,7 +137,21 @@ describe('auth API (integration)', () => {
 });
 
 describe('auth rate limiting (integration)', () => {
-  const limited = createTestApp({ rateLimit: true });
+  const limited = createTestApp({ rateLimit: true, trustedIpHeader: 'x-real-ip' });
+
+  // Sends four failed sign-ins; the special sign-in rule allows three per 10 seconds.
+  async function failedSignIns(headers: Record<string, string>[]): Promise<number[]> {
+    const statuses: number[] = [];
+    for (const header of headers) {
+      const response = await request(limited.app)
+        .post('/api/auth/sign-in/email')
+        .set('Origin', APP_URL)
+        .set(header)
+        .send({ email: USER.email, password: 'wrong-password' });
+      statuses.push(response.status);
+    }
+    return statuses;
+  }
 
   beforeEach(async () => {
     await limited.prisma.$executeRaw`TRUNCATE TABLE users, verifications, rate_limits CASCADE`;
@@ -148,18 +162,23 @@ describe('auth rate limiting (integration)', () => {
   });
 
   it('blocks repeated sign-in attempts from one IP with 429', async () => {
-    const attempt = () =>
-      request(limited.app)
-        .post('/api/auth/sign-in/email')
-        .set('Origin', APP_URL)
-        .set('X-Forwarded-For', '203.0.113.7')
-        .send({ email: USER.email, password: 'wrong-password' });
+    const client = { 'X-Real-IP': '203.0.113.7' };
 
-    const statuses: number[] = [];
-    for (let i = 0; i < 4; i += 1) {
-      statuses.push((await attempt()).status);
-    }
+    expect(await failedSignIns([client, client, client, client])).toEqual([401, 401, 401, 429]);
+  });
 
-    expect(statuses).toEqual([401, 401, 401, 429]);
+  it('keeps a separate limit per client IP', async () => {
+    const attacker = { 'X-Real-IP': '203.0.113.7' };
+    await failedSignIns([attacker, attacker, attacker, attacker]);
+
+    expect(await failedSignIns([{ 'X-Real-IP': '198.51.100.20' }])).toEqual([401]);
+  });
+
+  it('ignores a client-sent X-Forwarded-For, so rotating it does not bypass the limit', async () => {
+    const spoofed = ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4'].map((ip) => ({
+      'X-Forwarded-For': ip,
+    }));
+
+    expect(await failedSignIns(spoofed)).toEqual([401, 401, 401, 429]);
   });
 });

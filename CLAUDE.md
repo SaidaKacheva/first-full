@@ -33,6 +33,7 @@ apps/web/           Next.js app
   src/styles/       SCSS variables and mixins only (no classes)
   e2e/              Playwright specs
 packages/shared/    zod schemas + inferred types shared by api and web (DTOs, error codes)
+docs/deployment.md  production environment requirements (reverse proxy, required variables)
 docs/webview/       notes for the future iOS/Android shells (see "WebView compatibility")
 ```
 

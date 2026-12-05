@@ -29,7 +29,10 @@ function createMemoryMailer(): MemoryMailer {
 }
 
 /** Full app wired to the test database, with emails captured in memory. */
-export function createTestApp({ rateLimit = false }: { rateLimit?: boolean } = {}) {
+export function createTestApp({
+  rateLimit = false,
+  trustedIpHeader,
+}: { rateLimit?: boolean; trustedIpHeader?: string } = {}) {
   const prisma = createPrismaClient(process.env.TEST_DATABASE_URL ?? '');
   const logger = pino({ level: 'silent' });
   const mailer = createMemoryMailer();
@@ -39,6 +42,7 @@ export function createTestApp({ rateLimit = false }: { rateLimit?: boolean } = {
       NODE_ENV: 'test',
       APP_URL,
       BETTER_AUTH_SECRET: 'integration-test-secret-0123456789abcdef',
+      TRUSTED_IP_HEADER: trustedIpHeader,
     },
     mailer,
     logger,
