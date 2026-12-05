@@ -114,6 +114,11 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 - Accessibility: semantic elements, labels for every control, `role="alert"` for errors,
   tap targets >= 44px (`$tap-target-min`).
 - Always handle loading, empty, error and offline states.
+- Autofill: every input gets the `autocomplete` token that matches what the user types there — an
+  email field is always `autocomplete="email"` (add `webauthn` on sign-in for passkeys), never
+  `username`; new passwords use `new-password`, existing ones `current-password`. Do not change a
+  field's token to help password managers if it changes what the browser fills in. Check every
+  `autocomplete` change in a real browser before calling it done.
 
 ### Components and styles
 
