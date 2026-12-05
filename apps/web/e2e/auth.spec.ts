@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { PASSWORD, open, signUp } from './support/auth';
 import { emailLink, uniqueEmail } from './support/mailpit';
+import { expect, test } from './support/test';
 
 async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.getByLabel('Email').fill(email);
