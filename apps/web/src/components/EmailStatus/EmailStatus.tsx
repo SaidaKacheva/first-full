@@ -1,13 +1,17 @@
 'use client';
 
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { FormMessage } from '@/components/FormMessage/FormMessage';
+import { IconTooltip } from '@/components/IconTooltip/IconTooltip';
 import { authApi } from '@/lib/api/auth';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
 
 import styles from './EmailStatus.module.scss';
+
+const ICON_SIZE = 20;
 
 interface EmailStatusProps {
   email: string;
@@ -28,12 +32,24 @@ export function EmailStatus({ email, emailVerified }: EmailStatusProps) {
       <h2 id="email-status-title" className={styles.title}>
         Email
       </h2>
-      <p className={styles.email}>{email}</p>
-      {emailVerified ? (
-        <p className={styles.muted}>Confirmed</p>
-      ) : (
+      <div className={styles.row}>
+        <p className={styles.email}>{email}</p>
+        {emailVerified ? (
+          <IconTooltip
+            className={styles.confirmed}
+            icon={<CircleCheck size={ICON_SIZE} aria-hidden="true" />}
+            label="Confirmed"
+          />
+        ) : (
+          <IconTooltip
+            className={styles.notConfirmed}
+            icon={<CircleAlert size={ICON_SIZE} aria-hidden="true" />}
+            label="Not confirmed yet"
+          />
+        )}
+      </div>
+      {!emailVerified && (
         <>
-          <p className={styles.muted}>Not confirmed yet.</p>
           {isSent ? (
             <p role="status">We have sent a new confirmation link. Check your inbox.</p>
           ) : (

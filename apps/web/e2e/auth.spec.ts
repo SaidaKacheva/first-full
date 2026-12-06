@@ -19,8 +19,8 @@ test('signs up, confirms the email, edits the profile and signs out', async ({
   const email = uniqueEmail('signup', testInfo.project.name);
 
   await signUp(page, 'Alice', email);
-  await expect(header(page).getByRole('link', { name: 'Alice' })).toBeVisible();
-  await expect(page.getByText('Not confirmed yet.')).toBeVisible();
+  await expect(header(page).getByRole('button', { name: 'Alice' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Not confirmed yet' })).toBeVisible();
 
   await page.goto(await emailLink(request, email, 'Confirm your email'));
   await expect(page).toHaveURL(/\/verify-email/);
@@ -29,15 +29,36 @@ test('signs up, confirms the email, edits the profile and signs out', async ({
   );
 
   await open(page, '/profile');
-  await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirmed', exact: true })).toBeVisible();
 
-  const name = page.getByLabel('Name');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Edit name' }).click();
+  const name = main.getByRole('textbox', { name: 'Name', exact: true });
+  await expect(name).toBeFocused();
   await name.fill('Alicia');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('main').getByRole('status')).toHaveText('Changes saved.');
-  await expect(header(page).getByRole('link', { name: 'Alicia' })).toBeVisible();
+  await main.getByRole('button', { name: 'Save' }).click();
+  await expect(name).toBeHidden();
+  await expect(main.getByText('Alicia', { exact: true })).toBeVisible();
+  await expect(header(page).getByRole('button', { name: 'Alicia' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/sign-in');
+  await expect(header(page).getByRole('link', { name: 'Sign in' })).toBeVisible();
+});
+
+test('opens the profile and signs out from the header menu', async ({ page }, testInfo) => {
+  const email = uniqueEmail('menu', testInfo.project.name);
+  await signUp(page, 'Dave', email);
+  await open(page, '/');
+
+  const menu = header(page).getByRole('button', { name: 'Dave' });
+  await menu.click();
+  await header(page).getByRole('link', { name: 'Profile' }).click();
+  await expect(page).toHaveURL('/profile');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  await menu.click();
+  await header(page).getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/sign-in');
   await expect(header(page).getByRole('link', { name: 'Sign in' })).toBeVisible();
 });

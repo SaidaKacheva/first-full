@@ -1,31 +1,23 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { LogOut } from 'lucide-react';
 
 import { Button } from '@/components/Button/Button';
 import { FormMessage } from '@/components/FormMessage/FormMessage';
-import { authApi } from '@/lib/api/auth';
-import { useFormSubmit } from '@/lib/forms/useFormSubmit';
+import { useSignOut } from '@/lib/auth/useSignOut';
 
 import styles from './SignOutButton.module.scss';
 
 export function SignOutButton() {
-  const router = useRouter();
-  const { isSubmitting, formError, submit } = useFormSubmit(authApi.signOut);
-
-  async function signOut() {
-    if (!(await submit(undefined))) return;
-
-    router.replace('/sign-in');
-    router.refresh();
-  }
+  const { isSigningOut, signOutError, signOut } = useSignOut();
 
   return (
     <div className={styles.wrapper}>
-      <Button variant="secondary" isLoading={isSubmitting} onClick={() => void signOut()}>
+      <Button variant="danger" isLoading={isSigningOut} onClick={() => void signOut()}>
+        <LogOut size={18} aria-hidden="true" />
         Sign out
       </Button>
-      <FormMessage message={formError} />
+      <FormMessage message={signOutError} />
     </div>
   );
 }
