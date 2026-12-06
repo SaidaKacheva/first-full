@@ -1,4 +1,4 @@
-import { ERROR_CODE, type ErrorCode } from '@full/shared';
+import { ERROR_CODE, type ErrorCode } from '@strainer/shared';
 
 export class HttpError extends Error {
   constructor(

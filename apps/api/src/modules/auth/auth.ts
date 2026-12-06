@@ -5,7 +5,7 @@ import {
   USER_ROLE,
   displayNameSchema,
   passkeyNameSchema,
-} from '@full/shared';
+} from '@strainer/shared';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
@@ -25,7 +25,7 @@ import {
   logSecurityEvent,
 } from './securityEvents.js';
 
-const APP_NAME = 'Full';
+const APP_NAME = 'STrainer';
 const PASSKEY_REGISTER_PATH = '/passkey/verify-registration';
 const PASSKEY_RENAME_PATH = '/passkey/update-passkey';
 

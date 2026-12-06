@@ -1,6 +1,6 @@
 'use client';
 
-import type { PasskeySummary } from '@full/shared';
+import type { PasskeySummary } from '@strainer/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getAuthErrorMessage, passkeyApi } from '@/lib/api/auth';

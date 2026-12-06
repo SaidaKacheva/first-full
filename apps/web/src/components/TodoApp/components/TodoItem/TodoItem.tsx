@@ -1,6 +1,6 @@
 'use client';
 
-import type { Todo } from '@full/shared';
+import type { Todo } from '@strainer/shared';
 import { clsx } from 'clsx';
 
 import styles from './TodoItem.module.scss';

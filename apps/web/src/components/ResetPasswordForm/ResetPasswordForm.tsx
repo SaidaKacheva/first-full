@@ -5,7 +5,7 @@ import {
   PASSWORD_MIN_LENGTH,
   resetPasswordSchema,
   type ResetPasswordInput,
-} from '@full/shared';
+} from '@strainer/shared';
 import Link from 'next/link';
 import { useState, type SubmitEvent } from 'react';
 

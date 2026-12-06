@@ -1,6 +1,6 @@
 'use client';
 
-import { TODO_TITLE_MAX_LENGTH } from '@full/shared';
+import { TODO_TITLE_MAX_LENGTH } from '@strainer/shared';
 import { useState, type SubmitEvent } from 'react';
 
 import styles from './TodoForm.module.scss';

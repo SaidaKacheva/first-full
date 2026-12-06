@@ -8,7 +8,7 @@ const REQUIRED = {
   APP_URL: 'http://localhost:3000',
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   SMTP_URL: 'smtp://localhost:1025',
-  MAIL_FROM: 'Full <no-reply@localhost>',
+  MAIL_FROM: 'STrainer <no-reply@localhost>',
 };
 
 describe('parseEnv', () => {

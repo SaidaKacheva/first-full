@@ -1,4 +1,4 @@
-import { USER_ROLE } from '@full/shared';
+import { USER_ROLE } from '@strainer/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProfileRecord, ProfileRepository } from './profile.repository.js';

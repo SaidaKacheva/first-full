@@ -1,4 +1,4 @@
-import { ERROR_CODE, USER_ROLE, type Profile } from '@full/shared';
+import { ERROR_CODE, USER_ROLE, type Profile } from '@strainer/shared';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 

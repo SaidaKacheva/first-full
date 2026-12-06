@@ -1,4 +1,4 @@
-import { USER_ROLE, type Profile } from '@full/shared';
+import { USER_ROLE, type Profile } from '@strainer/shared';
 import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';

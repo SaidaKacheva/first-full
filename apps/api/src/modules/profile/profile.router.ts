@@ -1,4 +1,4 @@
-import { updateProfileSchema } from '@full/shared';
+import { updateProfileSchema } from '@strainer/shared';
 import { Router } from 'express';
 
 import { getAuthUser, requireAuth } from '../../middlewares/requireAuth.js';

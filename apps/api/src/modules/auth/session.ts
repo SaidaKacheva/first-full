@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders } from 'node:http';
 
-import { USER_ROLE, userRoleSchema, type UserRole } from '@full/shared';
+import { USER_ROLE, userRoleSchema, type UserRole } from '@strainer/shared';
 import { fromNodeHeaders } from 'better-auth/node';
 
 import type { Auth } from './auth.js';

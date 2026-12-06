@@ -1,6 +1,6 @@
 'use client';
 
-import type { Todo } from '@full/shared';
+import type { Todo } from '@strainer/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { NetworkError } from '@/lib/api/client';

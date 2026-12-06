@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, type ErrorCode } from '@full/shared';
+import { apiErrorResponseSchema, type ErrorCode } from '@strainer/shared';
 import type { z } from 'zod';
 
 // All requests go to the same origin; Next.js proxies /api/* to the Express API.

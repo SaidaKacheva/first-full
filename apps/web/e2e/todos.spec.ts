@@ -1,12 +1,17 @@
-import type { Todo } from '@full/shared';
+import type { Todo } from '@strainer/shared';
 
+import { signUp } from './support/auth';
+import { uniqueEmail } from './support/mailpit';
 import { expect, test } from './support/test';
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async ({ page, request }, testInfo) => {
   // Start every test from an empty list; goes through the same /api proxy as the browser.
   const response = await request.get('/api/todos');
   const todos = (await response.json()) as Todo[];
   await Promise.all(todos.map((todo) => request.delete(`/api/todos/${todo.id}`)));
+
+  // Guests get the landing on `/`; the todo list is for signed-in users.
+  await signUp(page, 'Todo Tester', uniqueEmail('todos', testInfo.project.name));
 });
 
 test('creates, completes and deletes a todo', async ({ page }) => {

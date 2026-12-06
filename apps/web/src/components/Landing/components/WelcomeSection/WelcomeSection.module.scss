@@ -1,0 +1,13 @@
+@use '../../../../styles/variables' as *;
+
+.section {
+  width: 100%;
+  max-width: 720px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.25;
+}

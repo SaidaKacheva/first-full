@@ -1,6 +1,6 @@
 'use client';
 
-import { EMAIL_MAX_LENGTH, forgotPasswordSchema } from '@full/shared';
+import { EMAIL_MAX_LENGTH, forgotPasswordSchema } from '@strainer/shared';
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';

@@ -1,4 +1,4 @@
-import type { UserRole } from '@full/shared';
+import type { UserRole } from '@strainer/shared';
 import type { RequestHandler } from 'express';
 
 import { HttpError } from '../errors/HttpError.js';

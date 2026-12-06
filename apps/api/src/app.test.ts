@@ -1,4 +1,4 @@
-import { ERROR_CODE, USER_ROLE, type Profile, type Todo } from '@full/shared';
+import { ERROR_CODE, USER_ROLE, type Profile, type Todo } from '@strainer/shared';
 import type { RequestHandler } from 'express';
 import { pino } from 'pino';
 import request from 'supertest';

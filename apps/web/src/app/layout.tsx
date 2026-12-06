@@ -9,7 +9,9 @@ import { getThemeMode } from '@/lib/theme/theme.server';
 import './globals.scss';
 
 export const metadata: Metadata = {
-  title: 'Todos',
+  title: { default: 'STrainer', template: '%s · STrainer' },
+  // Name for the home-screen shortcut and installed-app listings.
+  applicationName: 'STrainer',
   description: 'Fullstack starter: Next.js + Express + PostgreSQL',
   // Prevent iOS from turning numbers into tappable phone links.
   formatDetection: { telephone: false },
