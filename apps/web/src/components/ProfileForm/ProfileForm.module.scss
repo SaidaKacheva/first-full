@@ -3,15 +3,6 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-}
-
-.formError {
-  margin: 0;
-  color: $color-danger;
-}
-
-.saved {
-  margin: 0;
-  color: $color-text-muted;
+  // The reserved error line under each field already separates the fields.
+  gap: $space-1;
 }

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FORM_MESSAGE_TONE, FormMessage } from '@/components/FormMessage/FormMessage';
 import { TextField } from '@/components/TextField/TextField';
 import { profileApi } from '@/lib/api/profile';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
@@ -44,15 +45,11 @@ export function ProfileForm({ displayName }: ProfileFormProps) {
         required
         {...fieldProps('displayName')}
       />
-      {formError && (
-        <p className={styles.formError} role="alert">
-          {formError}
-        </p>
-      )}
-      {isSaved && (
-        <p className={styles.saved} role="status">
-          Changes saved.
-        </p>
+      {/* One slot for both results: only one of them is shown at a time. */}
+      {formError ? (
+        <FormMessage message={formError} />
+      ) : (
+        <FormMessage message={isSaved ? 'Changes saved.' : null} tone={FORM_MESSAGE_TONE.Success} />
       )}
       <Button type="submit" isLoading={isSubmitting}>
         Save

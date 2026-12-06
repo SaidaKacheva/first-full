@@ -1,5 +1,26 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
+@use '../styles/themes' as *;
+
+// `data-theme` picks the palette, `data-theme-mode` the light/dark mapping (both set on <html> in
+// layout.tsx). Without an explicit mode the OS preference decides.
+:root[data-theme='slate'] {
+  @include slate-theme;
+}
+
+:root {
+  @include light-theme-mode;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-mode='light']) {
+    @include dark-theme-mode;
+  }
+}
+
+:root[data-theme-mode='dark'] {
+  @include dark-theme-mode;
+}
 
 *,
 *::before,

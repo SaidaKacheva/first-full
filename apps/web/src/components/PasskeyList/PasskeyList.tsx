@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { usePasskeySupport } from '@/lib/platform/passkey';
 
 import { LOAD_STATUS, usePasskeys } from './common/usePasskeys';
@@ -48,11 +49,7 @@ export function PasskeyList() {
               ))}
             </ul>
           )}
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
+          <FormMessage message={error} />
         </>
       )}
 

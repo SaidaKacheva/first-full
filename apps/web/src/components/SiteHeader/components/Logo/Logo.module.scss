@@ -1,0 +1,16 @@
+@use '../../../../styles/variables' as *;
+
+.logo {
+  // Keeps its size next to a long display name.
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.circle {
+  fill: $color-logo-background;
+}
+
+.letters {
+  fill: $color-logo-foreground;
+}

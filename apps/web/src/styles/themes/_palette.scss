@@ -1,0 +1,25 @@
+// Raw colors of the "slate" theme: graphite #283637 with one pastel mint accent, plus near-black and
+// white. Applied by `[data-theme='slate']` in globals.scss; theme modes map them to semantic tokens.
+// A new theme is another mixin with the same custom properties. Every text pair used by the modes
+// passes WCAG AA (4.5:1).
+@mixin slate-theme {
+  --color-black: #121a1b;
+  --color-base: #283637;
+  --color-base-hover: #3a4b4c;
+  --color-night: #1c2627;
+  --color-night-line: #2f3c3d;
+  --color-muted: #5c6c6d;
+  --color-muted-soft: #9eafae;
+  // Quiet icons: the lightest tones that still keep 3:1 on the card/input surface (WCAG non-text).
+  --color-icon-light: #899697;
+  --color-icon-dark: #627171;
+  --color-accent: #a8d8cf;
+  --color-accent-hover: #c3e6df;
+  --color-accent-mist: #ddf0ec;
+  --color-line: #dde5e4;
+  --color-mist: #f4f7f7;
+  --color-snow: #eef3f2;
+  --color-white: #fff;
+  --color-danger: #b03f37;
+  --color-danger-soft: #f0a39b;
+}

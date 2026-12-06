@@ -1,5 +1,7 @@
 'use client';
 
+import { FormMessage } from '@/components/FormMessage/FormMessage';
+
 import { LOAD_STATUS, useTodos } from './common/useTodos';
 import { TodoForm } from './components/TodoForm/TodoForm';
 import { TodoItem } from './components/TodoItem/TodoItem';
@@ -28,11 +30,7 @@ export function TodoApp() {
 
         {status === LOAD_STATUS.Ready && (
           <>
-            {error && (
-              <p className={styles.inlineError} role="alert">
-                {error}
-              </p>
-            )}
+            <FormMessage message={error} />
             {todos.length === 0 ? (
               <p className={styles.muted}>Nothing to do yet.</p>
             ) : (

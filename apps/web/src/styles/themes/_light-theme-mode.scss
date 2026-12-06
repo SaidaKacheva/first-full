@@ -1,0 +1,19 @@
+@mixin light-theme-mode {
+  // Native form controls and scrollbars follow the mode.
+  color-scheme: light;
+
+  --bg: var(--color-mist);
+  --surface: var(--color-white);
+  --text: var(--color-base);
+  --text-muted: var(--color-muted);
+  --border: var(--color-line);
+  --icon-subtle: var(--color-icon-light);
+  --primary: var(--color-base);
+  --primary-hover: var(--color-base-hover);
+  --on-primary: var(--color-white);
+  --secondary: var(--color-accent-mist);
+  --on-secondary: var(--color-base);
+  --logo-background: var(--color-base);
+  --logo-foreground: var(--color-white);
+  --danger: var(--color-danger);
+}

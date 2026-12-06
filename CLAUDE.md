@@ -129,6 +129,9 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 - Styles are SCSS modules owned by a single component; no shared class files. Shared design tokens
   and mixins come from `src/styles/_variables.scss` and `src/styles/_mixins.scss`.
 - Use `clsx` for conditional class names. No inline styles except for truly dynamic values.
+- Icons come from `lucide-react`. Icon-only buttons show just the icon: no border and no background,
+  a tap target of at least `$tap-target-min`, and an `aria-label` naming the action (the icon itself is
+  `aria-hidden`).
 
 ## WebView compatibility
 

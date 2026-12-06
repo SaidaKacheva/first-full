@@ -91,10 +91,14 @@ test('resets a forgotten password through the emailed link', async ({
 test('validates the form before sending it', async ({ page }) => {
   await open(page, '/sign-in');
 
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const submit = page.getByRole('button', { name: 'Sign in', exact: true });
+  const positionBefore = await submit.boundingBox();
+  await submit.click();
 
   await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('Email is required')).toBeVisible();
+  // Space for the messages is reserved, so showing them does not move the form.
+  expect(await submit.boundingBox()).toEqual(positionBefore);
 });
 
 test('auth inputs are at least 16px to avoid iOS zoom on focus', async ({ page }) => {
