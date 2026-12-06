@@ -4,6 +4,7 @@ import { EMAIL_MAX_LENGTH, forgotPasswordSchema } from '@full/shared';
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { TextField } from '@/components/TextField/TextField';
 import { authApi } from '@/lib/api/auth';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
@@ -42,11 +43,7 @@ export function ForgotPasswordForm() {
         required
         {...fieldProps('email')}
       />
-      {formError && (
-        <p className={styles.formError} role="alert">
-          {formError}
-        </p>
-      )}
+      <FormMessage message={formError} />
       <Button type="submit" isLoading={isSubmitting}>
         Send reset link
       </Button>

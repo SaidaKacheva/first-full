@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { TextField } from '@/components/TextField/TextField';
 import { authApi } from '@/lib/api/auth';
 import { NEW_PASSWORD_RULES } from '@/lib/forms/passwordRules';
@@ -71,11 +72,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         required
         {...fieldProps('confirmPassword')}
       />
-      {formError && (
-        <p className={styles.formError} role="alert">
-          {formError}
-        </p>
-      )}
+      <FormMessage message={formError} />
       <Button type="submit" isLoading={isSubmitting}>
         Change password
       </Button>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { TextField } from '@/components/TextField/TextField';
 import { authApi } from '@/lib/api/auth';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
@@ -59,11 +60,7 @@ export function SignInForm({ next }: SignInFormProps) {
           required
           {...fieldProps('password')}
         />
-        {formError && (
-          <p className={styles.formError} role="alert">
-            {formError}
-          </p>
-        )}
+        <FormMessage message={formError} />
         <Button type="submit" isLoading={isSubmitting}>
           Sign in
         </Button>
@@ -79,12 +76,8 @@ export function SignInForm({ next }: SignInFormProps) {
           >
             Sign in with a passkey
           </Button>
+          <FormMessage message={passkey.error} />
         </div>
-      )}
-      {passkey.error && (
-        <p className={styles.formError} role="alert">
-          {passkey.error}
-        </p>
       )}
     </div>
   );

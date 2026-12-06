@@ -1,4 +1,5 @@
 @use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
 
 .field {
   display: flex;
@@ -11,8 +12,9 @@
 }
 
 .control {
+  // Anchors the password toggle inside the input.
+  position: relative;
   display: flex;
-  gap: $space-2;
 }
 
 .input {
@@ -31,26 +33,47 @@
   }
 }
 
+.inputWithToggle {
+  // Keeps typed text clear of the toggle.
+  padding-right: $tap-target-min;
+}
+
 .inputInvalid {
   border-color: $color-danger;
 }
 
 .toggle {
-  flex-shrink: 0;
-  min-width: $tap-target-min;
-  min-height: $tap-target-min;
-  padding: 0 $space-3;
-  border: 1px solid $color-border;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  padding: 0;
+  // Icon-only button: just the icon is visible, like the theme toggle.
+  border: none;
   border-radius: $radius;
-  background: $color-surface;
-  color: $color-text;
+  background: transparent;
+  // Quiet but still visible: the lightest tone with 3:1 contrast on the input.
+  color: $color-icon-subtle;
   cursor: pointer;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-text;
+  }
 }
 
 .hint {
   margin: 0;
   color: $color-text-muted;
   font-size: 14px;
+}
+
+.errorSlot {
+  @include reserve-lines(1, 14px);
 }
 
 .error {

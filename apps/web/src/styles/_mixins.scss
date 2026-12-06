@@ -11,3 +11,9 @@
   min-height: 100vh;
   min-height: 100dvh;
 }
+
+// Keeps room for `$count` lines of text (at the body line-height) so a message that appears later does
+// not move the controls around it.
+@mixin reserve-lines($count, $font-size) {
+  min-height: calc(#{$count} * #{$font-size} * 1.5);
+}

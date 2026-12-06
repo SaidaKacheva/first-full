@@ -1,6 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
+import { Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type ChangeEvent, type HTMLInputAutoCompleteAttribute } from 'react';
 
 import styles from './TextField.module.scss';
@@ -52,7 +53,11 @@ export function TextField({
       <div className={styles.control}>
         <input
           id={id}
-          className={clsx(styles.input, error && styles.inputInvalid)}
+          className={clsx(
+            styles.input,
+            isPassword && styles.inputWithToggle,
+            error && styles.inputInvalid,
+          )}
           name={name}
           type={isPassword && isPasswordVisible ? 'text' : type}
           value={value}
@@ -78,7 +83,11 @@ export function TextField({
             aria-controls={id}
             aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
           >
-            {isPasswordVisible ? 'Hide' : 'Show'}
+            {isPasswordVisible ? (
+              <EyeOff size={20} aria-hidden="true" />
+            ) : (
+              <Eye size={20} aria-hidden="true" />
+            )}
           </button>
         )}
       </div>
@@ -87,11 +96,14 @@ export function TextField({
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error}
-        </p>
-      )}
+      {/* Always rendered: the reserved line keeps the form from moving when an error appears. */}
+      <div className={styles.errorSlot}>
+        {error && (
+          <p id={errorId} className={styles.error}>
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

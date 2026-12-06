@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { authApi } from '@/lib/api/auth';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
 
@@ -40,11 +41,7 @@ export function EmailStatus({ email, emailVerified }: EmailStatusProps) {
               Send confirmation email
             </Button>
           )}
-          {formError && (
-            <p className={styles.error} role="alert">
-              {formError}
-            </p>
-          )}
+          <FormMessage message={formError} />
         </>
       )}
     </section>

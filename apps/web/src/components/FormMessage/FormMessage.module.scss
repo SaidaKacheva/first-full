@@ -1,0 +1,20 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// One line keeps forms compact; a longer message (over ~40 characters on a phone) still takes a second
+// line and moves the content below it.
+.slot {
+  @include reserve-lines(1, 16px);
+}
+
+.message {
+  margin: 0;
+}
+
+.error {
+  color: $color-danger;
+}
+
+.success {
+  color: $color-text-muted;
+}

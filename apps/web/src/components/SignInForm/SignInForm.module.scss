@@ -3,24 +3,20 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-}
-
-.formError {
-  margin: 0;
-  color: $color-danger;
+  // The reserved error line under each field already separates the fields.
+  gap: $space-1;
 }
 
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-2;
 }
 
 .passkey {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-2;
 }
 
 .divider {

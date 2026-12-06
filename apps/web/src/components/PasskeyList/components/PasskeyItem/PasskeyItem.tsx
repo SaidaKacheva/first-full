@@ -9,6 +9,7 @@ import {
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { TextField } from '@/components/TextField/TextField';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
 import { useSchemaForm } from '@/lib/forms/useSchemaForm';
@@ -54,11 +55,7 @@ export function PasskeyItem({ passkey, onRename, onRemove }: PasskeyItemProps) {
             required
             {...fieldProps('name')}
           />
-          {renameRequest.formError && (
-            <p className={styles.error} role="alert">
-              {renameRequest.formError}
-            </p>
-          )}
+          <FormMessage message={renameRequest.formError} />
           <div className={styles.actions}>
             <Button type="submit" isLoading={renameRequest.isSubmitting}>
               Save
@@ -82,11 +79,7 @@ export function PasskeyItem({ passkey, onRename, onRemove }: PasskeyItemProps) {
       {mode === MODE.ConfirmDelete ? (
         <div className={styles.confirm}>
           <p>Delete this passkey? You will no longer be able to sign in with it.</p>
-          {removeRequest.formError && (
-            <p className={styles.error} role="alert">
-              {removeRequest.formError}
-            </p>
-          )}
+          <FormMessage message={removeRequest.formError} />
           <div className={styles.actions}>
             <Button
               isLoading={removeRequest.isSubmitting}

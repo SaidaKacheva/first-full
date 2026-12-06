@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/Button/Button';
+import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { authApi } from '@/lib/api/auth';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
 
@@ -24,11 +25,7 @@ export function SignOutButton() {
       <Button variant="secondary" isLoading={isSubmitting} onClick={() => void signOut()}>
         Sign out
       </Button>
-      {formError && (
-        <p className={styles.error} role="alert">
-          {formError}
-        </p>
-      )}
+      <FormMessage message={formError} />
     </div>
   );
 }
