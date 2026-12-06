@@ -1,0 +1,42 @@
+$duration: 200ms;
+$fade-duration: 150ms;
+// The content fades in when its space is mostly open and closes its space when mostly faded out, so
+// it never looks cut by the moving edge.
+$fade-delay: 150ms;
+$shift-delay: 100ms;
+
+// Opens to the content's natural height without measuring it: a grid row grows from 0fr to 1fr.
+.expander {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity $fade-duration ease,
+    grid-template-rows $duration ease $shift-delay,
+    visibility 0s linear ($duration + $shift-delay);
+}
+
+.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition:
+    grid-template-rows $duration ease,
+    opacity $fade-duration ease $fade-delay;
+}
+
+.content {
+  overflow: hidden;
+  min-height: 0;
+  // Room for focus outlines, which the clipping would otherwise cut off.
+  margin: -2px;
+  padding: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expander,
+  .open {
+    transition: none;
+  }
+}

@@ -1,5 +1,7 @@
 'use client';
 
+import { Plus } from 'lucide-react';
+
 import { Button } from '@/components/Button/Button';
 import { FormMessage } from '@/components/FormMessage/FormMessage';
 import { usePasskeySupport } from '@/lib/platform/passkey';
@@ -8,6 +10,8 @@ import { LOAD_STATUS, usePasskeys } from './common/usePasskeys';
 import { PasskeyItem } from './components/PasskeyItem/PasskeyItem';
 import styles from './PasskeyList.module.scss';
 
+const ICON_SIZE = 20;
+
 /** Profile section: the user's passkeys and a button to add one on this device. */
 export function PasskeyList() {
   const isSupported = usePasskeySupport();
@@ -15,9 +19,23 @@ export function PasskeyList() {
 
   return (
     <section className={styles.section} aria-labelledby="passkeys-title">
-      <h2 id="passkeys-title" className={styles.title}>
-        Passkeys
-      </h2>
+      <div className={styles.header}>
+        <h2 id="passkeys-title" className={styles.title}>
+          Passkeys
+        </h2>
+        {isSupported && status === LOAD_STATUS.Ready && (
+          <button
+            type="button"
+            className={styles.addButton}
+            aria-label="Add a passkey"
+            disabled={isAdding}
+            aria-busy={isAdding || undefined}
+            onClick={() => void add()}
+          >
+            <Plus size={ICON_SIZE} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <p className={styles.muted}>
         Sign in with your fingerprint, face or screen lock instead of a password.
       </p>
@@ -55,11 +73,6 @@ export function PasskeyList() {
 
       {isSupported === false && (
         <p className={styles.muted}>Passkeys are not supported on this device or browser.</p>
-      )}
-      {isSupported && status === LOAD_STATUS.Ready && (
-        <Button variant="secondary" isLoading={isAdding} onClick={() => void add()}>
-          Add a passkey
-        </Button>
       )}
     </section>
   );

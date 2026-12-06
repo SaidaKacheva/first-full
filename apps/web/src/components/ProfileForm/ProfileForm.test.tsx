@@ -1,9 +1,7 @@
-import { ERROR_CODE } from '@strainer/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ApiError } from '@/lib/api/client';
 import { profileApi } from '@/lib/api/profile';
 
 import { ProfileForm } from './ProfileForm';
@@ -13,63 +11,32 @@ const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/api/profile', () => ({ profileApi: { update: vi.fn() } }));
 
-const PROFILE = {
-  id: '7f1c1a52-3a3c-4b8e-9a43-1f1f0b7f3a11',
-  email: 'alice@example.com',
-  displayName: 'Alicia',
-  role: 'user' as const,
-  emailVerified: false,
-};
-
-function setup() {
-  render(<ProfileForm displayName="Alice" />);
-  return {
-    user: userEvent.setup(),
-    name: screen.getByLabelText('Name'),
-    save: screen.getByRole('button', { name: 'Save' }),
-  };
-}
-
+// Editing itself is covered by InlineNameEditor's tests; this checks what the profile adds to it.
 describe('ProfileForm', () => {
-  it('starts with the current name', () => {
-    const { name } = setup();
+  it('shows the name under its heading', () => {
+    render(<ProfileForm displayName="Alice" />);
 
-    expect(name).toHaveValue('Alice');
+    expect(screen.getByRole('region', { name: 'Name' })).toHaveTextContent('Alice');
   });
 
-  it('saves the new name and refreshes server components', async () => {
-    vi.mocked(profileApi.update).mockResolvedValue(PROFILE);
-    const { user, name, save } = setup();
+  it('saves the display name and refreshes server components', async () => {
+    vi.mocked(profileApi.update).mockResolvedValue({
+      id: '7f1c1a52-3a3c-4b8e-9a43-1f1f0b7f3a11',
+      email: 'alice@example.com',
+      displayName: 'Alicia',
+      role: 'user',
+      emailVerified: false,
+    });
+    const user = userEvent.setup();
+    render(<ProfileForm displayName="Alice" />);
 
-    await user.clear(name);
-    await user.type(name, 'Alicia');
-    await user.click(save);
+    await user.click(screen.getByRole('button', { name: 'Edit name' }));
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    await user.clear(field);
+    await user.type(field, 'Alicia{Enter}');
 
     expect(profileApi.update).toHaveBeenCalledWith({ displayName: 'Alicia' });
-    expect(await screen.findByRole('status')).toHaveTextContent('Changes saved.');
+    expect(await screen.findByRole('status')).toHaveTextContent('Name saved.');
     expect(router.refresh).toHaveBeenCalled();
-  });
-
-  it('does not save an empty name', async () => {
-    const { user, name, save } = setup();
-
-    await user.clear(name);
-    await user.click(save);
-
-    expect(name).toHaveAccessibleDescription('Name is required');
-    expect(profileApi.update).not.toHaveBeenCalled();
-  });
-
-  it('shows a generic message instead of the raw server error', async () => {
-    vi.mocked(profileApi.update).mockRejectedValue(
-      new ApiError(500, ERROR_CODE.InternalError, 'Internal server error'),
-    );
-    const { user, save } = setup();
-
-    await user.click(save);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Something went wrong. Please try again.',
-    );
   });
 });

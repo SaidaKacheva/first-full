@@ -3,34 +3,54 @@
 .item {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
-  padding: $space-3 0;
+  padding: $space-2 0 $space-3;
   border-bottom: 1px solid $color-border;
+
+  // Lines separate passkeys from each other; the section's own divider follows the last one.
+  &:last-child {
+    border-bottom: none;
+  }
 
   p {
     margin: 0;
   }
 }
 
-.name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+// Same icon-only look as the rename button next to it (InlineNameEditor), in the danger colour like
+// the other sign-out and delete actions.
+.deleteButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-danger;
+  cursor: pointer;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  // Clear of the info line below the buttons.
+  padding: $space-1 0 $space-4;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-2;
+
+  button {
+    width: 100%;
+  }
 }
 
 .meta {
   color: $color-text-muted;
   font-size: 14px;
-}
-
-.form,
-.confirm {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2;
 }

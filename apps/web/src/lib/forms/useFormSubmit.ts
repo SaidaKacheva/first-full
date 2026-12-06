@@ -28,5 +28,10 @@ export function useFormSubmit<TData>(action: (data: TData) => Promise<void>) {
     }
   }
 
-  return { isSubmitting, formError, submit };
+  /** Drops a message left from an earlier attempt, e.g. when the form is opened again. */
+  function clearError() {
+    setFormError(null);
+  }
+
+  return { isSubmitting, formError, submit, clearError };
 }
