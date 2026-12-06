@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { HydrationMarker } from '@/components/HydrationMarker';
+import { PageScrollbar } from '@/components/PageScrollbar/PageScrollbar';
 import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
 import { ACTIVE_THEME } from '@/lib/theme/theme';
 import { getThemeMode } from '@/lib/theme/theme.server';
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteHeader />
         {children}
         <HydrationMarker />
+        <PageScrollbar />
       </body>
     </html>
   );
