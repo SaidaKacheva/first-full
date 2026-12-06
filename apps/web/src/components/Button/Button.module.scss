@@ -1,6 +1,11 @@
 @use '../../styles/variables' as *;
 
 .button {
+  // Lines up an optional icon with the label.
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: $space-2;
   min-height: $tap-target-min;
   padding: 0 $space-4;
   border-radius: $radius;
@@ -26,4 +31,12 @@
   border: none;
   background: $color-secondary;
   color: $color-on-secondary;
+}
+
+// A tint of the danger colour behind danger-coloured text: readable in both modes, where a solid
+// danger background would need a different text colour per mode.
+.danger {
+  border: none;
+  background: color-mix(in srgb, #{$color-danger} 12%, transparent);
+  color: $color-danger;
 }

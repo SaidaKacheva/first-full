@@ -5,8 +5,9 @@
   padding: calc(#{$space-2} + env(safe-area-inset-top))
     calc(#{$space-4} + env(safe-area-inset-right)) $space-2
     calc(#{$space-4} + env(safe-area-inset-left));
-  // Keeps the shadow above the page content that follows the header.
-  position: relative;
+  // Stays at the top while the page scrolls, above the content that scrolls under it.
+  position: sticky;
+  top: 0;
   z-index: 1;
   background: $color-surface;
   box-shadow: 0 1px 3px rgb(0 0 0 / 8%);

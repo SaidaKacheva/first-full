@@ -50,9 +50,12 @@ test('adds a passkey, signs in with it, renames and deletes it', async ({ page }
   await expect(page.getByRole('navigation', { name: 'Main' }).getByText('Dana')).toBeVisible();
 
   await section(page).getByRole('button', { name: 'Rename Passkey' }).click();
-  await section(page).getByLabel('Passkey name').fill('Work laptop');
+  const name = section(page).getByRole('textbox', { name: 'Passkey name' });
+  await expect(name).toBeFocused();
+  await name.fill('Work laptop');
   await section(page).getByRole('button', { name: 'Save' }).click();
-  await expect(passkeys(page).getByText('Work laptop')).toBeVisible();
+  await expect(name).toBeHidden();
+  await expect(passkeys(page).getByText('Work laptop', { exact: true })).toBeVisible();
 
   await section(page).getByRole('button', { name: 'Delete Work laptop' }).click();
   await section(page).getByRole('button', { name: 'Delete', exact: true }).click();

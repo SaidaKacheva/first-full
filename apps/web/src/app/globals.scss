@@ -2,6 +2,10 @@
 @use '../styles/mixins' as *;
 @use '../styles/themes' as *;
 
+// Height of the sticky site header: a tap target plus its vertical padding (SiteHeader.module.scss),
+// below the notch / status bar.
+$header-height: calc(#{$tap-target-min + 2 * $space-2} + env(safe-area-inset-top));
+
 // `data-theme` picks the palette, `data-theme-mode` the light/dark mapping (both set on <html> in
 // layout.tsx). Without an explicit mode the OS preference decides.
 :root[data-theme='slate'] {
@@ -31,6 +35,20 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  // The sticky site header covers the top of the page: elements scrolled into view (focus, anchors)
+  // stop below it.
+  scroll-padding-top: $header-height;
+
+  // Desktop scrollbars take room from the page, so the layout jumps when one appears. Hide the native
+  // one there; PageScrollbar draws a thin thumb over the content instead. Touch devices and WebViews
+  // already draw overlay scrollbars, so they keep theirs.
+  @media (hover: hover) and (pointer: fine) {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 body {

@@ -1,0 +1,152 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+$duration: 200ms;
+$fade-duration: 150ms;
+// Where the input's text starts: the frame line plus the inner padding of `TextField` inputs.
+$field-inset: calc(#{$space-3} + 1px);
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+// The name, the field and the buttons share one row: the field takes the name's place.
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: $tap-target-min;
+}
+
+.name {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  // Comes back only after the field has turned into plain text again.
+  transition: visibility 0s linear $duration;
+
+  .editing & {
+    visibility: hidden;
+    transition: none;
+  }
+}
+
+.label {
+  @include visually-hidden;
+}
+
+// At rest the field looks exactly like the name; editing slides the text in and draws the frame.
+.input {
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
+  min-height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  outline: none;
+  // A shadow instead of a border, so the text sits exactly where the name is.
+  box-shadow: inset 0 0 0 1px transparent;
+  background: transparent;
+  color: $color-text;
+  visibility: hidden;
+  transition:
+    padding $duration ease,
+    box-shadow $duration ease,
+    visibility 0s linear $duration;
+
+  .editing & {
+    padding: 0 $field-inset;
+    box-shadow: inset 0 0 0 1px $color-border;
+    visibility: visible;
+    transition:
+      padding $duration ease,
+      box-shadow $duration ease;
+  }
+
+  .editing &:focus-visible {
+    box-shadow: inset 0 0 0 1px $color-primary;
+  }
+
+  .editing &.inputInvalid {
+    box-shadow: inset 0 0 0 1px $color-danger;
+  }
+}
+
+.actions {
+  // Above the field, which spans the whole row.
+  position: relative;
+  grid-area: 1 / 2;
+  display: flex;
+  transition: opacity $fade-duration ease;
+}
+
+// Visibility switches only after the fade, so the buttons disappear smoothly but cannot be reached
+// while hidden.
+.actionsHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity $fade-duration ease,
+    visibility 0s linear $fade-duration;
+}
+
+.editButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.messageSlot {
+  @include reserve-lines(1, 14px);
+
+  margin-top: $space-1;
+}
+
+.message {
+  margin: 0;
+  color: $color-danger;
+  font-size: 14px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-2;
+  // Keeps what follows the editor (e.g. a passkey's info line) clear of the buttons.
+  margin: $space-1 0 $space-4;
+
+  button {
+    width: 100%;
+  }
+}
+
+.announcement {
+  @include visually-hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .input,
+  .actions,
+  .actionsHidden,
+  .editing .name,
+  .editing .input {
+    transition: none;
+  }
+}

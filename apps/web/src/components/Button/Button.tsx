@@ -6,7 +6,8 @@ import styles from './Button.module.scss';
 interface ButtonProps {
   children: ReactNode;
   type?: 'button' | 'submit';
-  variant?: 'primary' | 'secondary';
+  /** `danger` is for actions that end something, e.g. signing out. */
+  variant?: 'primary' | 'secondary' | 'danger';
   /** Disables the button while a request runs, so a form cannot be sent twice. */
   isLoading?: boolean;
   disabled?: boolean;
