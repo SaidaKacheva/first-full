@@ -1,11 +1,19 @@
-$color-bg: #f6f7f9;
-$color-surface: #fff;
-$color-text: #1c1f24;
-$color-text-muted: #6b7280;
-$color-border: #e2e5ea;
-$color-primary: #2f6fed;
-$color-primary-hover: #2459c4;
-$color-danger: #d93f3f;
+// Colors come from the active theme (`src/styles/themes`, applied in globals.scss), so they can change
+// at runtime; never feed them to Sass color functions.
+$color-bg: var(--bg);
+$color-surface: var(--surface);
+$color-text: var(--text);
+$color-text-muted: var(--text-muted);
+$color-border: var(--border);
+$color-icon-subtle: var(--icon-subtle);
+$color-primary: var(--primary);
+$color-primary-hover: var(--primary-hover);
+$color-on-primary: var(--on-primary);
+$color-secondary: var(--secondary);
+$color-on-secondary: var(--on-secondary);
+$color-danger: var(--danger);
+$color-logo-background: var(--logo-background);
+$color-logo-foreground: var(--logo-foreground);
 
 $radius: 12px;
 $space-1: 4px;
@@ -17,3 +25,6 @@ $space-6: 24px;
 // iOS zooms the page when a focused input has a font size below 16px.
 $font-size-input: 16px;
 $tap-target-min: 44px;
+
+// Hover and focus color changes.
+$transition-color: color 300ms ease;

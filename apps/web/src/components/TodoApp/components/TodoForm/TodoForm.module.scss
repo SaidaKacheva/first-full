@@ -26,7 +26,7 @@
   border: none;
   border-radius: $radius;
   background: $color-primary;
-  color: #fff;
+  color: $color-on-primary;
   cursor: pointer;
 
   &:hover:not(:disabled) {

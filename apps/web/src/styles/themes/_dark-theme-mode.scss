@@ -1,0 +1,19 @@
+@mixin dark-theme-mode {
+  // Native form controls and scrollbars follow the mode.
+  color-scheme: dark;
+
+  --bg: var(--color-black);
+  --surface: var(--color-night);
+  --text: var(--color-snow);
+  --text-muted: var(--color-muted-soft);
+  --border: var(--color-night-line);
+  --icon-subtle: var(--color-icon-dark);
+  --primary: var(--color-accent);
+  --primary-hover: var(--color-accent-hover);
+  --on-primary: var(--color-base);
+  --secondary: var(--color-base);
+  --on-secondary: var(--color-snow);
+  --logo-background: var(--color-accent);
+  --logo-foreground: var(--color-base);
+  --danger: var(--color-danger-soft);
+}

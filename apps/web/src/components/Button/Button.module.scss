@@ -15,7 +15,7 @@
 .primary {
   border: none;
   background: $color-primary;
-  color: #fff;
+  color: $color-on-primary;
 
   &:hover:not(:disabled) {
     background: $color-primary-hover;
@@ -23,7 +23,7 @@
 }
 
 .secondary {
-  border: 1px solid $color-border;
-  background: $color-surface;
-  color: $color-text;
+  border: none;
+  background: $color-secondary;
+  color: $color-on-secondary;
 }
