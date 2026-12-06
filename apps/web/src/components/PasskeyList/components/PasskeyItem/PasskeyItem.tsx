@@ -5,7 +5,7 @@ import {
   renamePasskeySchema,
   type PasskeySummary,
   type RenamePasskeyInput,
-} from '@full/shared';
+} from '@strainer/shared';
 import { useState, type SubmitEvent } from 'react';
 
 import { Button } from '@/components/Button/Button';

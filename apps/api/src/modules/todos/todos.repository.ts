@@ -1,4 +1,4 @@
-import type { CreateTodoDto, UpdateTodoDto } from '@full/shared';
+import type { CreateTodoDto, UpdateTodoDto } from '@strainer/shared';
 
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 

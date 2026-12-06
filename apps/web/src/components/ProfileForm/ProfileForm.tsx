@@ -1,6 +1,10 @@
 'use client';
 
-import { DISPLAY_NAME_MAX_LENGTH, updateProfileSchema, type UpdateProfileDto } from '@full/shared';
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  updateProfileSchema,
+  type UpdateProfileDto,
+} from '@strainer/shared';
 import { useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
 

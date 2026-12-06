@@ -6,7 +6,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   signUpSchema,
-} from '@full/shared';
+} from '@strainer/shared';
 import { useRouter } from 'next/navigation';
 import type { SubmitEvent } from 'react';
 

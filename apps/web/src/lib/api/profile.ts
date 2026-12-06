@@ -1,4 +1,4 @@
-import { profileSchema, type Profile, type UpdateProfileDto } from '@full/shared';
+import { profileSchema, type Profile, type UpdateProfileDto } from '@strainer/shared';
 
 import { apiRequest } from './client';
 

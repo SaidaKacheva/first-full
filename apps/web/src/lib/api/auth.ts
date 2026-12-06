@@ -1,12 +1,12 @@
 import { passkeyClient } from '@better-auth/passkey/client';
+import { WebAuthnAbortService } from '@simplewebauthn/browser';
 import {
   passkeySummaryListSchema,
   type ForgotPasswordInput,
   type PasskeySummary,
   type SignInInput,
   type SignUpInput,
-} from '@full/shared';
-import { WebAuthnAbortService } from '@simplewebauthn/browser';
+} from '@strainer/shared';
 import { createAuthClient } from 'better-auth/client';
 
 import { ApiError, NetworkError, apiRequest } from './client';

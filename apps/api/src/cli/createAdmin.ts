@@ -1,4 +1,4 @@
-import { USER_ROLE, emailSchema } from '@full/shared';
+import { USER_ROLE, emailSchema } from '@strainer/shared';
 
 import { parseEnv } from '../config/env.js';
 import { createPrismaClient } from '../db/prisma.js';

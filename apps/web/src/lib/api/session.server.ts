@@ -1,4 +1,4 @@
-import { profileSchema, type Profile } from '@full/shared';
+import { profileSchema, type Profile } from '@strainer/shared';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 

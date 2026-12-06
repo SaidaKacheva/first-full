@@ -1,4 +1,4 @@
-import { USER_ROLE, userRoleSchema, type Profile, type UpdateProfileDto } from '@full/shared';
+import { USER_ROLE, userRoleSchema, type Profile, type UpdateProfileDto } from '@strainer/shared';
 
 import { HttpError } from '../../errors/HttpError.js';
 

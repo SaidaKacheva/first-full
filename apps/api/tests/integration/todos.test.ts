@@ -1,4 +1,4 @@
-import { ERROR_CODE, type Todo } from '@full/shared';
+import { ERROR_CODE, type Todo } from '@strainer/shared';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 

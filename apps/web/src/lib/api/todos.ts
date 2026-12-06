@@ -4,7 +4,7 @@ import {
   type CreateTodoDto,
   type Todo,
   type UpdateTodoDto,
-} from '@full/shared';
+} from '@strainer/shared';
 
 import { apiRequest } from './client';
 

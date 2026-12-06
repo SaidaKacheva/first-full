@@ -1,4 +1,4 @@
-import type { CreateTodoDto, Todo, UpdateTodoDto } from '@full/shared';
+import type { CreateTodoDto, Todo, UpdateTodoDto } from '@strainer/shared';
 
 import { HttpError } from '../../errors/HttpError.js';
 

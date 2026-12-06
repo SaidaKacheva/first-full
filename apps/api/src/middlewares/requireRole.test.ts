@@ -1,4 +1,4 @@
-import { ERROR_CODE, USER_ROLE, type UserRole } from '@full/shared';
+import { ERROR_CODE, USER_ROLE, type UserRole } from '@strainer/shared';
 import express from 'express';
 import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';

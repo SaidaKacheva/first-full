@@ -1,5 +1,5 @@
 {
-  "name": "@full/api",
+  "name": "@strainer/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.29",
-    "@full/shared": "0.1.0",
+    "@strainer/shared": "0.1.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "better-auth": "1.7.29",

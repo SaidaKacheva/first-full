@@ -1,4 +1,4 @@
-import { ERROR_CODE, todoSchema } from '@full/shared';
+import { ERROR_CODE, todoSchema } from '@strainer/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiError, NetworkError, apiRequest } from './client';

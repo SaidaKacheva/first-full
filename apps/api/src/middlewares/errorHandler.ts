@@ -1,4 +1,4 @@
-import { ERROR_CODE, type ApiErrorResponse } from '@full/shared';
+import { ERROR_CODE, type ApiErrorResponse } from '@strainer/shared';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError, z } from 'zod';
 

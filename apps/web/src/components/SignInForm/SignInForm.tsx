@@ -1,6 +1,6 @@
 'use client';
 
-import { EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH, signInSchema } from '@full/shared';
+import { EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH, signInSchema } from '@strainer/shared';
 import { useRouter } from 'next/navigation';
 import type { SubmitEvent } from 'react';
 

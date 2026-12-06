@@ -1,4 +1,4 @@
-import { createTodoSchema, todoIdParamsSchema, updateTodoSchema } from '@full/shared';
+import { createTodoSchema, todoIdParamsSchema, updateTodoSchema } from '@strainer/shared';
 import { Router } from 'express';
 
 import type { TodosService } from './todos.service.js';
