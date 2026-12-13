@@ -1,16 +1,22 @@
 import { ERROR_CODE } from '@strainer/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
 import { HttpError } from '../../errors/HttpError.js';
 
-import type { LessonRecord, LessonsRepository } from './lessons.repository.js';
+import type { LessonRecord, LessonSummaryRecord, LessonsRepository } from './lessons.repository.js';
 import { createLessonsService, type LessonsService } from './lessons.service.js';
 
 const USER_ID = '2b8e3c1d-4f5a-4e6b-8c7d-9e0f1a2b3c4d';
 const COURSE_ID = '7f1c1a52-3a3c-4b8e-9a43-1f1f0b7f3a11';
 const LESSON_ID = '9d0e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a';
 
-const record: LessonRecord = {
+const ARTICLE = {
+  version: 1,
+  blocks: [{ id: '5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f', type: 'paragraph', text: '**Hola**' }],
+} as const;
+
+const summaryRecord: LessonSummaryRecord = {
   id: LESSON_ID,
   courseId: COURSE_ID,
   position: 1,
@@ -21,7 +27,9 @@ const record: LessonRecord = {
   updatedAt: new Date('2026-01-02T10:00:00.000Z'),
 };
 
-const dto = {
+const record: LessonRecord = { ...summaryRecord, article: ARTICLE };
+
+const summaryDto = {
   id: LESSON_ID,
   courseId: COURSE_ID,
   position: 1,
@@ -31,6 +39,8 @@ const dto = {
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-02T10:00:00.000Z',
 };
+
+const dto = { ...summaryDto, article: ARTICLE };
 
 function createRepositoryMock() {
   return {
@@ -53,9 +63,9 @@ describe('LessonsService', () => {
   });
 
   it("lists a course's lessons as DTOs", async () => {
-    repository.listForOwner.mockResolvedValue([record]);
+    repository.listForOwner.mockResolvedValue([summaryRecord]);
 
-    await expect(service.list(USER_ID, COURSE_ID)).resolves.toEqual([dto]);
+    await expect(service.list(USER_ID, COURSE_ID)).resolves.toEqual([summaryDto]);
     expect(repository.listForOwner).toHaveBeenCalledWith(COURSE_ID, USER_ID);
   });
 
@@ -72,6 +82,21 @@ describe('LessonsService', () => {
       constructor: HttpError,
       status: 404,
     });
+  });
+
+  it('fails with a plain error, not a validation error, on a broken stored article', async () => {
+    repository.findByIdForOwner.mockResolvedValue({
+      ...record,
+      article: { version: 1, blocks: 'x' },
+    });
+
+    const error: unknown = await service
+      .getById(USER_ID, LESSON_ID)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(HttpError);
+    expect(error).not.toBeInstanceOf(ZodError);
   });
 
   it('returns a lesson by id', async () => {
@@ -131,9 +156,9 @@ describe('LessonsService', () => {
   });
 
   it('returns the lessons in their new order', async () => {
-    repository.reorder.mockResolvedValue({ kind: 'reordered', lessons: [record] });
+    repository.reorder.mockResolvedValue({ kind: 'reordered', lessons: [summaryRecord] });
 
-    await expect(service.reorder(USER_ID, COURSE_ID, [LESSON_ID])).resolves.toEqual([dto]);
+    await expect(service.reorder(USER_ID, COURSE_ID, [LESSON_ID])).resolves.toEqual([summaryDto]);
     expect(repository.reorder).toHaveBeenCalledWith(COURSE_ID, USER_ID, [LESSON_ID]);
   });
 

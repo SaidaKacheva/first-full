@@ -1,4 +1,4 @@
-import { ERROR_CODE, type Course, type Lesson } from '@strainer/shared';
+import { ERROR_CODE, type Course, type Lesson, type LessonSummary } from '@strainer/shared';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -33,12 +33,13 @@ async function createLesson(
   return response.body as Lesson;
 }
 
-async function listLessons(client: Client, courseId: string): Promise<Lesson[]> {
+async function listLessons(client: Client, courseId: string): Promise<LessonSummary[]> {
   const response = await client.get(`/api/courses/${courseId}/lessons`).expect(200);
-  return response.body as Lesson[];
+  return response.body as LessonSummary[];
 }
 
-const summary = (lessons: Lesson[]) => lessons.map(({ position, title }) => ({ position, title }));
+const summary = (lessons: LessonSummary[]) =>
+  lessons.map(({ position, title }) => ({ position, title }));
 
 describe('lessons (integration)', () => {
   beforeEach(async () => {
@@ -139,6 +140,39 @@ describe('lessons (integration)', () => {
       { position: 1, title: 'Lesson 1' },
       { position: 2, title: 'Lesson 2' },
     ]);
+  });
+
+  it('saves the article and leaves it out of the lesson list', async () => {
+    const alice = await signUp('Alice', 'alice@example.com');
+    const course = await createCourse(alice);
+    const lesson = await createLesson(alice, course.id);
+    expect(lesson.article).toEqual({ version: 1, blocks: [] });
+
+    const article = {
+      version: 1,
+      blocks: [
+        { id: '5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f', type: 'heading', level: 2, text: 'Basics' },
+        {
+          id: '6d7e8f9a-0b1c-4d2e-8f3a-4b5c6d7e8f9a',
+          type: 'paragraph',
+          text: 'Say **hola** to [friends](https://example.com).',
+        },
+      ],
+    };
+    const updated = await alice.patch(`/api/lessons/${lesson.id}`).send({ article }).expect(200);
+    expect(updated.body).toMatchObject({ title: 'Lesson 1', article });
+
+    const fetched = await alice.get(`/api/lessons/${lesson.id}`).expect(200);
+    expect(fetched.body).toMatchObject({ article });
+
+    const [listed] = await listLessons(alice, course.id);
+    expect(listed).not.toHaveProperty('article');
+
+    const reordered = await alice
+      .put(`/api/courses/${course.id}/lessons/order`)
+      .send({ lessonIds: [lesson.id] })
+      .expect(200);
+    expect(reordered.body[0]).not.toHaveProperty('article');
   });
 
   it('updates a lesson and restores the default title for a blank one', async () => {

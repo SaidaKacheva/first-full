@@ -27,7 +27,9 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, _nex
     body = { error: { code: error.code, message: error.message, details: error.details } };
   } else if (isBodyParserError(error)) {
     status = error.status;
-    body = { error: { code: ERROR_CODE.ValidationError, message: 'Malformed request body' } };
+    const message =
+      error.type === 'entity.too.large' ? 'Request body is too large' : 'Malformed request body';
+    body = { error: { code: ERROR_CODE.ValidationError, message } };
   } else {
     req.log.error({ err: error }, 'Unhandled error');
     status = 500;

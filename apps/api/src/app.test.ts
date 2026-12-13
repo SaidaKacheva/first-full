@@ -65,6 +65,7 @@ const lesson: Lesson = {
   title: 'Lesson 1',
   topic: null,
   description: null,
+  article: { version: 1, blocks: [] },
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
 };
@@ -262,6 +263,76 @@ describe('app', () => {
 
       expect(response.status).toBe(200);
       expect(coursesService.update).toHaveBeenCalledWith(ID, ID, { description: 'For beginners' });
+    });
+
+    it('PATCH passes a valid article to the service', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.update.mockResolvedValue(lesson);
+      const article = {
+        version: 1,
+        blocks: [{ id: LESSON_ID, type: 'callout', variant: 'tip', text: ' Say **hola** ' }],
+      };
+
+      const response = await request(app).patch(`/api/lessons/${LESSON_ID}`).send({ article });
+
+      expect(response.status).toBe(200);
+      expect(lessonsService.update).toHaveBeenCalledWith(ID, LESSON_ID, {
+        article: {
+          version: 1,
+          blocks: [{ id: LESSON_ID, type: 'callout', variant: 'tip', text: 'Say **hola**' }],
+        },
+      });
+    });
+
+    it('PATCH rejects an invalid article block with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app)
+        .patch(`/api/lessons/${LESSON_ID}`)
+        .send({
+          article: { version: 1, blocks: [{ id: LESSON_ID, type: 'paragraph', text: '' }] },
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe(ERROR_CODE.ValidationError);
+      expect(lessonsService.update).not.toHaveBeenCalled();
+    });
+
+    it('PATCH accepts a body larger than the default limit', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.update.mockResolvedValue(lesson);
+
+      const response = await request(app)
+        .patch(`/api/lessons/${LESSON_ID}`)
+        .send({ description: 'a', padding: 'x'.repeat(200 * 1024) });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('PATCH rejects a body over 1 MB with 413', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app)
+        .patch(`/api/lessons/${LESSON_ID}`)
+        .send({ description: 'x'.repeat(1024 * 1024) });
+
+      expect(response.status).toBe(413);
+      expect(response.body.error).toEqual({
+        code: ERROR_CODE.ValidationError,
+        message: 'Request body is too large',
+      });
+      expect(lessonsService.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps the default body limit on other routes', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app)
+        .post(`/api/courses/${ID}/lessons`)
+        .send({ title: 'x'.repeat(200 * 1024) });
+
+      expect(response.status).toBe(413);
+      expect(lessonsService.create).not.toHaveBeenCalled();
     });
 
     it('PATCH rejects an empty update with 400', async () => {

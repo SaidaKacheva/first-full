@@ -9,12 +9,17 @@ export interface LessonRecord {
   title: string;
   topic: string | null;
   description: string | null;
+  /** Stored JSON; the service checks it against articleSchema before it leaves the API. */
+  article: unknown;
   createdAt: Date;
   updatedAt: Date;
 }
 
+/** A lesson without its article, for lists. */
+export type LessonSummaryRecord = Omit<LessonRecord, 'article'>;
+
 export type ReorderLessonsResult =
-  | { kind: 'reordered'; lessons: LessonRecord[] }
+  | { kind: 'reordered'; lessons: LessonSummaryRecord[] }
   | { kind: 'courseNotFound' }
   | { kind: 'lessonIdsMismatch' };
 
@@ -24,7 +29,7 @@ export type ReorderLessonsResult =
  */
 export interface LessonsRepository {
   /** The course's lessons in order, or null when the course is missing or not the owner's. */
-  listForOwner(courseId: string, ownerId: string): Promise<LessonRecord[] | null>;
+  listForOwner(courseId: string, ownerId: string): Promise<LessonSummaryRecord[] | null>;
   findByIdForOwner(lessonId: string, ownerId: string): Promise<LessonRecord | null>;
   /** Appends a lesson; a missing or null title becomes the default title for its position. */
   create(courseId: string, ownerId: string, data: CreateLessonDto): Promise<LessonRecord | null>;
@@ -37,6 +42,9 @@ export interface LessonsRepository {
 }
 
 type Tx = Prisma.TransactionClient;
+
+// Lists leave the article out: it can be large and the list does not show it.
+const WITHOUT_ARTICLE = { article: true } as const;
 
 /**
  * Locks the course row for the rest of the transaction. Every change to lesson positions takes
@@ -91,7 +99,7 @@ export function createPrismaLessonsRepository(prisma: PrismaClient): LessonsRepo
     async listForOwner(courseId, ownerId) {
       const course = await prisma.course.findFirst({
         where: { id: courseId, ownerId },
-        select: { lessons: { orderBy: { position: 'asc' } } },
+        select: { lessons: { orderBy: { position: 'asc' }, omit: WITHOUT_ARTICLE } },
       });
       return course?.lessons ?? null;
     },
@@ -171,6 +179,7 @@ export function createPrismaLessonsRepository(prisma: PrismaClient): LessonsRepo
         const lessons = await tx.lesson.findMany({
           where: { courseId },
           orderBy: { position: 'asc' },
+          omit: WITHOUT_ARTICLE,
         });
         return { kind: 'reordered', lessons };
       }),
