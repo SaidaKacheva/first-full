@@ -43,7 +43,10 @@ export default defineConfig({
   webServer: [
     {
       name: 'api',
-      command: 'yarn --cwd ../api prisma migrate deploy && yarn --cwd ../api tsx src/server.ts',
+      // `node --import tsx` instead of the tsx CLI: on Windows the CLI never starts the server
+      // when stdin is a pipe that stays open, as it is under Playwright and concurrently.
+      command:
+        'yarn --cwd ../api prisma migrate deploy && cd ../api && node --import tsx src/server.ts',
       url: `http://localhost:${API_PORT}/api/health`,
       env: {
         DATABASE_URL: testDatabaseUrl,
