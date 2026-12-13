@@ -19,7 +19,15 @@ describe('getBlockErrors', () => {
     const empty = createBlock('heading');
 
     expect(getBlockErrors({ version: 1, blocks: [valid, empty] })).toEqual({
-      [empty.id]: 'Heading text is required',
+      [empty.id]: { text: 'Heading text is required' },
+    });
+  });
+
+  it('keeps the errors of each field of a block', () => {
+    const image = createBlock('image');
+
+    expect(getBlockErrors({ version: 1, blocks: [image] })).toEqual({
+      [image.id]: { url: 'Image address is required', alt: 'Alt text is required' },
     });
   });
 

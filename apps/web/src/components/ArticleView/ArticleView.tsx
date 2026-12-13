@@ -9,7 +9,9 @@ import { clsx } from 'clsx';
 import { Info, Lightbulb, TriangleAlert, type LucideIcon } from 'lucide-react';
 
 import styles from './ArticleView.module.scss';
+import { ArticleImage } from './components/ArticleImage/ArticleImage';
 import { InlineText } from './components/InlineText/InlineText';
+import { VideoEmbed } from './components/VideoEmbed/VideoEmbed';
 
 interface ArticleViewProps {
   article: Article;
@@ -51,6 +53,11 @@ function renderBlock(block: ArticleBlock) {
         </div>
       );
     }
+    // Keyed by the source too: a changed address in the editor's preview starts a fresh image or player.
+    case ARTICLE_BLOCK_TYPE.Image:
+      return <ArticleImage key={`${block.id}-${block.url}`} image={block} />;
+    case ARTICLE_BLOCK_TYPE.Video:
+      return <VideoEmbed key={`${block.id}-${block.provider}-${block.videoId}`} video={block} />;
   }
 }
 

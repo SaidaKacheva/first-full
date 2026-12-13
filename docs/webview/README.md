@@ -15,5 +15,6 @@ implementing a shell.
 | [auth.md](./auth.md)                   | Session cookies, passkeys (WebAuthn), email links for verification/reset |
 | [csp.md](./csp.md)                     | Content-Security-Policy, security headers, injecting bridge code         |
 | [drag-and-drop.md](./drag-and-drop.md) | Reordering lists by touch: long press, scrolling, pull-to-refresh        |
+| [media.md](./media.md)                 | Article images and YouTube/Vimeo players: inline playback, full screen   |
 | [navigation.md](./navigation.md)       | Back button and gestures vs. the unsaved-changes guard                   |
 | [theming.md](./theming.md)             | Light/dark mode: OS preference, theme cookie, native bar colors          |

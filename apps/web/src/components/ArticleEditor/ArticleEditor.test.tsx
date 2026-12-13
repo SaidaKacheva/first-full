@@ -145,10 +145,14 @@ describe('ArticleEditor', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Move Block 1: Paragraph down' }));
-    expect(lastArticle(onChange).blocks.map((block) => block.text)).toEqual(['Second', 'First']);
+    expect(
+      lastArticle(onChange).blocks.map((block) => ('text' in block ? block.text : '')),
+    ).toEqual(['Second', 'First']);
 
     await user.click(screen.getByRole('button', { name: 'Delete Block 1: Paragraph' }));
-    expect(lastArticle(onChange).blocks.map((block) => block.text)).toEqual(['First']);
+    expect(
+      lastArticle(onChange).blocks.map((block) => ('text' in block ? block.text : '')),
+    ).toEqual(['First']);
   });
 
   it('previews the article, unsaved edits included', async () => {
@@ -179,5 +183,71 @@ describe('ArticleEditor', () => {
     expect(invalid).toHaveAttribute('aria-invalid', 'true');
     expect(invalid).toHaveFocus();
     expect(screen.getByText('Text is required')).toBeInTheDocument();
+  });
+
+  it('edits an image block and requires its address and alt text', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn<(article: Article) => void>();
+    const { rerender } = render(<Harness onChange={onChange} />);
+
+    await user.click(screen.getByRole('button', { name: 'Add image' }));
+    const address = screen.getByRole('textbox', { name: 'Image address' });
+    expect(address).toHaveFocus();
+    expect(address).toHaveAttribute('autocomplete', 'url');
+
+    rerender(<Harness onChange={onChange} validationCount={1} />);
+    expect(screen.getByText('Image address is required')).toBeInTheDocument();
+    expect(screen.getByText('Alt text is required')).toBeInTheDocument();
+
+    await user.type(address, 'https://example.com/cat.png');
+    await user.type(screen.getByRole('textbox', { name: 'Alt text' }), 'A cat');
+    await user.type(screen.getByRole('textbox', { name: 'Caption' }), 'Gato');
+
+    expect(lastArticle(onChange).blocks).toMatchObject([
+      { type: 'image', url: 'https://example.com/cat.png', alt: 'A cat', caption: 'Gato' },
+    ]);
+    expect(screen.queryByText('Alt text is required')).not.toBeInTheDocument();
+  });
+
+  it('reads the video from a pasted link and rejects other links', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn<(article: Article) => void>();
+    render(<Harness onChange={onChange} />);
+
+    await user.click(screen.getByRole('button', { name: 'Add video' }));
+    const link = screen.getByRole('textbox', { name: 'Video link' });
+
+    await user.type(link, 'https://example.com/clip');
+    expect(link).toHaveAccessibleDescription(/Paste a YouTube or Vimeo video link/);
+    expect(lastArticle(onChange).blocks).toMatchObject([{ type: 'video', videoId: '' }]);
+
+    await user.clear(link);
+    await user.type(link, 'https://vimeo.com/76979871');
+    expect(link).toHaveAccessibleDescription('Vimeo video');
+    expect(lastArticle(onChange).blocks).toMatchObject([
+      { type: 'video', provider: 'vimeo', videoId: '76979871' },
+    ]);
+  });
+
+  it('shows the saved video as an ordinary link', () => {
+    render(
+      <Harness
+        initial={{
+          version: 1,
+          blocks: [
+            {
+              id: '00000000-0000-4000-8000-000000000001',
+              type: 'video',
+              provider: 'youtube',
+              videoId: 'dQw4w9WgXcQ',
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Video link' })).toHaveValue(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
   });
 });

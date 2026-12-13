@@ -2,6 +2,7 @@ import {
   ARTICLE_BLOCK_TYPE,
   articleSchema,
   CALLOUT_VARIANT,
+  VIDEO_PROVIDER,
   type Article,
   type ArticleBlock,
   type ArticleBlockType,
@@ -11,7 +12,12 @@ export const BLOCK_TYPE_LABEL: Record<ArticleBlockType, string> = {
   [ARTICLE_BLOCK_TYPE.Heading]: 'Heading',
   [ARTICLE_BLOCK_TYPE.Paragraph]: 'Paragraph',
   [ARTICLE_BLOCK_TYPE.Callout]: 'Callout',
+  [ARTICLE_BLOCK_TYPE.Image]: 'Image',
+  [ARTICLE_BLOCK_TYPE.Video]: 'Video',
 };
+
+/** Validation messages of one block, by field name, e.g. `{ alt: 'Alt text is required' }`. */
+export type BlockFieldErrors = Partial<Record<string, string>>;
 
 /** An empty block of the given type with a new id. */
 export function createBlock(type: ArticleBlockType): ArticleBlock {
@@ -23,20 +29,26 @@ export function createBlock(type: ArticleBlockType): ArticleBlock {
       return { id, type, text: '' };
     case ARTICLE_BLOCK_TYPE.Callout:
       return { id, type, variant: CALLOUT_VARIANT.Info, text: '' };
+    case ARTICLE_BLOCK_TYPE.Image:
+      return { id, type, url: '', alt: '' };
+    case ARTICLE_BLOCK_TYPE.Video:
+      return { id, type, provider: VIDEO_PROVIDER.YouTube, videoId: '' };
   }
 }
 
-/** The first validation message of each invalid block, by block id. */
-export function getBlockErrors(article: Article): Record<string, string> {
+/** The first validation message of each invalid field, by block id and field name. */
+export function getBlockErrors(article: Article): Record<string, BlockFieldErrors> {
   const result = articleSchema.safeParse(article);
-  const errors: Record<string, string> = {};
+  const errors: Record<string, BlockFieldErrors> = {};
   if (result.success) return errors;
 
   for (const issue of result.error.issues) {
-    const [field, index] = issue.path;
-    if (field !== 'blocks' || typeof index !== 'number') continue;
+    const [list, index, field] = issue.path;
+    if (list !== 'blocks' || typeof index !== 'number' || typeof field !== 'string') continue;
     const block = article.blocks[index];
-    if (block && !(block.id in errors)) errors[block.id] = issue.message;
+    if (!block) continue;
+    const blockErrors = (errors[block.id] ??= {});
+    blockErrors[field] ??= issue.message;
   }
   return errors;
 }
