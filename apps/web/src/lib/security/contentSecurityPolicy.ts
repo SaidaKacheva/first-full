@@ -28,7 +28,10 @@ export function buildContentSecurityPolicy({ nonce, isDev }: ContentSecurityPoli
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     // Same origin only: the browser reaches the API through the /api rewrite.
     "connect-src 'self'",
-    "img-src 'self' blob: data:",
+    // Article images are linked from any https host the author chooses.
+    "img-src 'self' blob: data: https:",
+    // Article videos: only the two players videoEmbedUrl() builds addresses for.
+    'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

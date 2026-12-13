@@ -1,0 +1,71 @@
+@use '../../../../styles/variables' as *;
+
+.figure {
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: $radius;
+  background: $color-secondary;
+}
+
+.player,
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: $space-2;
+  padding: 0;
+  background: transparent;
+  color: $color-on-secondary;
+  cursor: pointer;
+
+  &:hover .playIcon,
+  &:focus-visible .playIcon {
+    background: $color-primary-hover;
+  }
+}
+
+.playIcon {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: $color-primary;
+  color: $color-on-primary;
+  transition: background 300ms ease;
+}
+
+.missing {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.provider {
+  font-weight: 600;
+}
+
+.caption {
+  margin-top: $space-2;
+  color: $color-text-muted;
+  font-size: 14px;
+  text-align: center;
+}

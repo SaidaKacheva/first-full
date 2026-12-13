@@ -19,7 +19,9 @@ import { SortableList } from '@/components/SortableList/SortableList';
 import styles from './ArticleEditor.module.scss';
 import { BLOCK_TYPE_LABEL, createBlock, getBlockErrors } from './common/helpers';
 import { HeadingBlockEditor } from './components/HeadingBlockEditor/HeadingBlockEditor';
+import { ImageBlockEditor } from './components/ImageBlockEditor/ImageBlockEditor';
 import { TextBlockEditor } from './components/TextBlockEditor/TextBlockEditor';
+import { VideoBlockEditor } from './components/VideoBlockEditor/VideoBlockEditor';
 
 interface ArticleEditorProps {
   article: Article;
@@ -39,6 +41,8 @@ const ADD_BUTTONS: readonly ArticleBlockType[] = [
   ARTICLE_BLOCK_TYPE.Heading,
   ARTICLE_BLOCK_TYPE.Paragraph,
   ARTICLE_BLOCK_TYPE.Callout,
+  ARTICLE_BLOCK_TYPE.Image,
+  ARTICLE_BLOCK_TYPE.Video,
 ];
 
 const FIELD_SELECTOR = 'input, textarea';
@@ -103,15 +107,27 @@ export function ArticleEditor({ article, onChange, validationCount }: ArticleEdi
     document.getElementById(`${id}-${next}-tab`)?.focus();
   }
 
+  function renderFields(block: ArticleBlock) {
+    const blockErrors = errors[block.id];
+    switch (block.type) {
+      case ARTICLE_BLOCK_TYPE.Heading:
+        return (
+          <HeadingBlockEditor block={block} error={blockErrors?.text} onChange={updateBlock} />
+        );
+      case ARTICLE_BLOCK_TYPE.Paragraph:
+      case ARTICLE_BLOCK_TYPE.Callout:
+        return <TextBlockEditor block={block} error={blockErrors?.text} onChange={updateBlock} />;
+      case ARTICLE_BLOCK_TYPE.Image:
+        return <ImageBlockEditor block={block} errors={blockErrors} onChange={updateBlock} />;
+      case ARTICLE_BLOCK_TYPE.Video:
+        return <VideoBlockEditor block={block} errors={blockErrors} onChange={updateBlock} />;
+    }
+  }
+
   function renderBlockEditor(block: ArticleBlock) {
-    const error = errors[block.id];
     return (
       <div className={styles.block} data-block-id={block.id}>
-        {block.type === ARTICLE_BLOCK_TYPE.Heading ? (
-          <HeadingBlockEditor block={block} error={error} onChange={updateBlock} />
-        ) : (
-          <TextBlockEditor block={block} error={error} onChange={updateBlock} />
-        )}
+        {renderFields(block)}
       </div>
     );
   }
@@ -154,7 +170,7 @@ export function ArticleEditor({ article, onChange, validationCount }: ArticleEdi
           <>
             {blocks.length === 0 ? (
               <p className={styles.muted}>
-                No blocks yet. Add a heading, a paragraph or a callout.
+                No blocks yet. Add a heading, a paragraph, a callout, an image or a video.
               </p>
             ) : (
               <SortableList

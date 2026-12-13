@@ -1,0 +1,22 @@
+@use '../../../../styles/variables' as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.thumbnail {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: $radius;
+  object-fit: contain;
+  align-self: flex-start;
+}
+
+.warning {
+  margin: 0;
+  color: $color-danger;
+  font-size: 14px;
+}

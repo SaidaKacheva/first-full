@@ -38,6 +38,15 @@ describe('buildContentSecurityPolicy', () => {
     }
   });
 
+  it('allows https images and only the two video players in frames', () => {
+    const policy = buildContentSecurityPolicy({ nonce: NONCE, isDev: false });
+
+    expect(directive(policy, 'img-src')).toBe("img-src 'self' blob: data: https:");
+    expect(directive(policy, 'frame-src')).toBe(
+      'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+    );
+  });
+
   it('rejects a nonce that could inject extra directives', () => {
     expect(() => buildContentSecurityPolicy({ nonce: "x'; script-src *", isDev: false })).toThrow();
   });

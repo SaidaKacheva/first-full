@@ -1,5 +1,5 @@
 import type { Article } from '@strainer/shared';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -93,5 +93,101 @@ describe('ArticleView', () => {
     render(<ArticleView article={{ version: 1, blocks: [] }} />);
 
     expect(screen.getByText('This lesson has no article yet.')).toBeInTheDocument();
+  });
+
+  it('shows an image with its alt text and caption, without sending a referrer', () => {
+    render(
+      <ArticleView
+        article={{
+          version: 1,
+          blocks: [
+            {
+              id: '00000000-0000-4000-8000-000000000001',
+              type: 'image',
+              url: 'https://example.com/cat.png',
+              alt: 'A sleeping cat',
+              caption: 'Gato',
+            },
+          ],
+        }}
+      />,
+    );
+
+    const image = screen.getByRole('img', { name: 'A sleeping cat' });
+    expect(image).toHaveAttribute('src', 'https://example.com/cat.png');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(screen.getByText('Gato').tagName).toBe('FIGCAPTION');
+  });
+
+  it('shows a placeholder when the image cannot be loaded', () => {
+    render(
+      <ArticleView
+        article={{
+          version: 1,
+          blocks: [
+            {
+              id: '00000000-0000-4000-8000-000000000001',
+              type: 'image',
+              url: 'https://example.com/gone.png',
+              alt: 'A sleeping cat',
+            },
+          ],
+        }}
+      />,
+    );
+
+    fireEvent.error(screen.getByRole('img', { name: 'A sleeping cat' }));
+
+    expect(screen.getByRole('img', { name: 'A sleeping cat' }).tagName).toBe('DIV');
+    expect(screen.getByText('Image could not be loaded')).toBeInTheDocument();
+  });
+
+  it('loads the video player only after Play is pressed', async () => {
+    const user = userEvent.setup();
+    render(
+      <ArticleView
+        article={{
+          version: 1,
+          blocks: [
+            {
+              id: '00000000-0000-4000-8000-000000000001',
+              type: 'video',
+              provider: 'youtube',
+              videoId: 'dQw4w9WgXcQ',
+              caption: 'Greetings in Madrid',
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.queryByTitle('Greetings in Madrid')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Play video: Greetings in Madrid' }));
+
+    expect(screen.getByTitle('Greetings in Madrid')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0',
+    );
+  });
+
+  it('names a video without a caption by its provider', () => {
+    render(
+      <ArticleView
+        article={{
+          version: 1,
+          blocks: [
+            {
+              id: '00000000-0000-4000-8000-000000000001',
+              type: 'video',
+              provider: 'vimeo',
+              videoId: '76979871',
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Play video: Vimeo video' })).toBeInTheDocument();
   });
 });

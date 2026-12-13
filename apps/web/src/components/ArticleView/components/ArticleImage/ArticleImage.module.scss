@@ -1,0 +1,34 @@
+@use '../../../../styles/variables' as *;
+
+.figure {
+  margin: 0;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: $radius;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: $space-2;
+  min-height: 120px;
+  padding: $space-4;
+  border: 1px dashed $color-border;
+  border-radius: $radius;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.caption {
+  margin-top: $space-2;
+  color: $color-text-muted;
+  font-size: 14px;
+  text-align: center;
+}
