@@ -61,6 +61,12 @@ describe('updateLessonSchema', () => {
   it('rejects an empty update', () => {
     expect(updateLessonSchema.safeParse({}).success).toBe(false);
   });
+
+  it('accepts an article on its own', () => {
+    const article = { version: 1, blocks: [] };
+
+    expect(updateLessonSchema.parse({ article })).toEqual({ article });
+  });
 });
 
 describe('reorderLessonsSchema', () => {

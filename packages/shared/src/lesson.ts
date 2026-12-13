@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { articleSchema } from './article.js';
+
 export const LESSON_TITLE_MAX_LENGTH = 200;
 export const LESSON_TOPIC_MAX_LENGTH = 200;
 export const LESSON_DESCRIPTION_MAX_LENGTH = 2000;
@@ -35,11 +37,15 @@ export const lessonSchema = z.object({
   title: z.string(),
   topic: z.string().nullable(),
   description: z.string().nullable(),
+  article: articleSchema,
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 
-export const lessonListSchema = z.array(lessonSchema);
+/** A lesson in a course's list: everything but the article, which can be large. */
+export const lessonSummarySchema = lessonSchema.omit({ article: true });
+
+export const lessonSummaryListSchema = z.array(lessonSummarySchema);
 
 export const createLessonSchema = z.object({
   title: lessonTitleInputSchema.optional(),
@@ -52,10 +58,14 @@ export const updateLessonSchema = z
     title: lessonTitleInputSchema.optional(),
     topic: lessonTopicSchema.optional(),
     description: lessonDescriptionSchema.optional(),
+    article: articleSchema.optional(),
   })
   .refine(
     (value) =>
-      value.title !== undefined || value.topic !== undefined || value.description !== undefined,
+      value.title !== undefined ||
+      value.topic !== undefined ||
+      value.description !== undefined ||
+      value.article !== undefined,
     { error: 'At least one field must be provided' },
   );
 
@@ -72,6 +82,7 @@ export const lessonIdParamsSchema = z.object({
 });
 
 export type Lesson = z.infer<typeof lessonSchema>;
+export type LessonSummary = z.infer<typeof lessonSummarySchema>;
 export type CreateLessonDto = z.infer<typeof createLessonSchema>;
 export type UpdateLessonDto = z.infer<typeof updateLessonSchema>;
 export type ReorderLessonsDto = z.infer<typeof reorderLessonsSchema>;
