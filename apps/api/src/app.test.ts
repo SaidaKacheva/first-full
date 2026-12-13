@@ -3,6 +3,7 @@ import {
   ERROR_CODE,
   USER_ROLE,
   type Course,
+  type Exercise,
   type Lesson,
   type Profile,
 } from '@strainer/shared';
@@ -15,6 +16,7 @@ import { createApp } from './app.js';
 import { HttpError } from './errors/HttpError.js';
 import type { GetSessionUser, SessionUser } from './modules/auth/session.js';
 import type { CoursesService } from './modules/courses/courses.service.js';
+import type { ExercisesService } from './modules/exercises/exercises.service.js';
 import type { LessonsService } from './modules/lessons/lessons.service.js';
 import type { ProfileService } from './modules/profile/profile.service.js';
 
@@ -81,6 +83,28 @@ function createLessonsServiceMock() {
   } satisfies LessonsService;
 }
 
+const EXERCISE_ID = '9d0e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a';
+
+const exercise: Exercise = {
+  id: EXERCISE_ID,
+  lessonId: LESSON_ID,
+  position: 1,
+  type: 'text_answer',
+  payload: { question: 'Hello?', acceptedAnswers: ['Hola'] },
+  createdAt: '2026-01-01T10:00:00.000Z',
+  updatedAt: '2026-01-01T10:00:00.000Z',
+};
+
+function createExercisesServiceMock() {
+  return {
+    list: vi.fn<ExercisesService['list']>(),
+    create: vi.fn<ExercisesService['create']>(),
+    update: vi.fn<ExercisesService['update']>(),
+    remove: vi.fn<ExercisesService['remove']>(),
+    reorder: vi.fn<ExercisesService['reorder']>(),
+  } satisfies ExercisesService;
+}
+
 // HTTP-layer tests: routing, validation and error mapping with the service mocked out.
 describe('app', () => {
   let app: ReturnType<typeof createApp>;
@@ -89,6 +113,7 @@ describe('app', () => {
   let profileService: ReturnType<typeof createProfileServiceMock>;
   let coursesService: ReturnType<typeof createCoursesServiceMock>;
   let lessonsService: ReturnType<typeof createLessonsServiceMock>;
+  let exercisesService: ReturnType<typeof createExercisesServiceMock>;
 
   beforeEach(() => {
     authHandler = vi.fn<RequestHandler>((_req, res) => {
@@ -98,6 +123,7 @@ describe('app', () => {
     profileService = createProfileServiceMock();
     coursesService = createCoursesServiceMock();
     lessonsService = createLessonsServiceMock();
+    exercisesService = createExercisesServiceMock();
     app = createApp({
       logger: pino({ level: 'silent' }),
       authHandler,
@@ -105,6 +131,7 @@ describe('app', () => {
       profileService,
       coursesService,
       lessonsService,
+      exercisesService,
     });
   });
 
@@ -465,6 +492,117 @@ describe('app', () => {
 
       expect(response.status).toBe(204);
       expect(lessonsService.remove).toHaveBeenCalledWith(ID, LESSON_ID);
+    });
+  });
+
+  describe('/api/lessons/:lessonId/exercises', () => {
+    const path = `/api/lessons/${LESSON_ID}/exercises`;
+
+    it('responds 401 without a session', async () => {
+      const response = await request(app).get(path);
+
+      expect(response.status).toBe(401);
+      expect(exercisesService.list).not.toHaveBeenCalled();
+    });
+
+    it('GET lists the exercises of a lesson', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.list.mockResolvedValue([exercise]);
+
+      const response = await request(app).get(path);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([exercise]);
+      expect(exercisesService.list).toHaveBeenCalledWith(ID, LESSON_ID);
+    });
+
+    it('POST creates an exercise of the given type and responds 201', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.create.mockResolvedValue(exercise);
+
+      const response = await request(app).post(path).send({ type: 'text_answer' });
+
+      expect(response.status).toBe(201);
+      expect(exercisesService.create).toHaveBeenCalledWith(ID, LESSON_ID, 'text_answer');
+    });
+
+    it('POST rejects an unknown type with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app).post(path).send({ type: 'essay' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe(ERROR_CODE.ValidationError);
+      expect(exercisesService.create).not.toHaveBeenCalled();
+    });
+
+    it('PUT /order passes the new order', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.reorder.mockResolvedValue([exercise]);
+
+      const response = await request(app)
+        .put(`${path}/order`)
+        .send({ exerciseIds: [EXERCISE_ID] });
+
+      expect(response.status).toBe(200);
+      expect(exercisesService.reorder).toHaveBeenCalledWith(ID, LESSON_ID, [EXERCISE_ID]);
+    });
+
+    it('rejects an invalid lesson id with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app).get('/api/lessons/not-a-uuid/exercises');
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('/api/exercises', () => {
+    it('PATCH saves the content', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.update.mockResolvedValue(exercise);
+      const content = {
+        type: 'text_answer',
+        payload: { question: ' Hello? ', acceptedAnswers: ['Hola'] },
+      };
+
+      const response = await request(app).patch(`/api/exercises/${EXERCISE_ID}`).send(content);
+
+      expect(response.status).toBe(200);
+      expect(exercisesService.update).toHaveBeenCalledWith(ID, EXERCISE_ID, {
+        type: 'text_answer',
+        payload: { question: 'Hello?', acceptedAnswers: ['Hola'] },
+      });
+    });
+
+    it('PATCH rejects invalid content with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app)
+        .patch(`/api/exercises/${EXERCISE_ID}`)
+        .send({ type: 'text_answer', payload: { question: '', acceptedAnswers: [] } });
+
+      expect(response.status).toBe(400);
+      expect(exercisesService.update).not.toHaveBeenCalled();
+    });
+
+    it('DELETE removes an exercise and responds 204', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.remove.mockResolvedValue();
+
+      const response = await request(app).delete(`/api/exercises/${EXERCISE_ID}`);
+
+      expect(response.status).toBe(204);
+      expect(exercisesService.remove).toHaveBeenCalledWith(ID, EXERCISE_ID);
+    });
+
+    it('passes a not-found error from the service through as 404', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      exercisesService.remove.mockRejectedValue(HttpError.notFound('Exercise not found'));
+
+      const response = await request(app).delete(`/api/exercises/${EXERCISE_ID}`);
+
+      expect(response.status).toBe(404);
     });
   });
 

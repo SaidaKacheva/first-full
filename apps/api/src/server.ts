@@ -9,6 +9,8 @@ import { createAuth } from './modules/auth/auth.js';
 import { createGetSessionUser } from './modules/auth/session.js';
 import { createPrismaCoursesRepository } from './modules/courses/courses.repository.js';
 import { createCoursesService } from './modules/courses/courses.service.js';
+import { createPrismaExercisesRepository } from './modules/exercises/exercises.repository.js';
+import { createExercisesService } from './modules/exercises/exercises.service.js';
 import { createPrismaLessonsRepository } from './modules/lessons/lessons.repository.js';
 import { createLessonsService } from './modules/lessons/lessons.service.js';
 import { createPrismaProfileRepository } from './modules/profile/profile.repository.js';
@@ -27,6 +29,7 @@ const app = createApp({
   profileService: createProfileService(createPrismaProfileRepository(prisma)),
   coursesService: createCoursesService(createPrismaCoursesRepository(prisma)),
   lessonsService: createLessonsService(createPrismaLessonsRepository(prisma)),
+  exercisesService: createExercisesService(createPrismaExercisesRepository(prisma)),
 });
 
 const server = app.listen(env.API_PORT, () => {

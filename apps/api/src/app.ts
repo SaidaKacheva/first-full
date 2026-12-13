@@ -8,6 +8,11 @@ import type { GetSessionUser } from './modules/auth/session.js';
 import { createCoursesRouter } from './modules/courses/courses.router.js';
 import type { CoursesService } from './modules/courses/courses.service.js';
 import {
+  createExercisesRouter,
+  createLessonExercisesRouter,
+} from './modules/exercises/exercises.router.js';
+import type { ExercisesService } from './modules/exercises/exercises.service.js';
+import {
   createCourseLessonsRouter,
   createLessonsRouter,
 } from './modules/lessons/lessons.router.js';
@@ -26,6 +31,7 @@ export interface AppDependencies {
   profileService: ProfileService;
   coursesService: CoursesService;
   lessonsService: LessonsService;
+  exercisesService: ExercisesService;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
@@ -36,6 +42,7 @@ export function createApp({
   profileService,
   coursesService,
   lessonsService,
+  exercisesService,
 }: AppDependencies): Express {
   const app = express();
 
@@ -63,7 +70,13 @@ export function createApp({
     createCourseLessonsRouter(lessonsService, getSessionUser),
   );
   app.use('/api/courses', createCoursesRouter(coursesService, getSessionUser));
+  // Before /api/lessons, for the same reason as the nested lesson routes above.
+  app.use(
+    '/api/lessons/:lessonId/exercises',
+    createLessonExercisesRouter(exercisesService, getSessionUser),
+  );
   app.use('/api/lessons', createLessonsRouter(lessonsService, getSessionUser));
+  app.use('/api/exercises', createExercisesRouter(exercisesService, getSessionUser));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
