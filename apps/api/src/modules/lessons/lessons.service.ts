@@ -1,0 +1,84 @@
+import {
+  ERROR_CODE,
+  type CreateLessonDto,
+  type Lesson,
+  type UpdateLessonDto,
+} from '@strainer/shared';
+
+import { HttpError } from '../../errors/HttpError.js';
+
+import type { LessonRecord, LessonsRepository } from './lessons.repository.js';
+
+/** Lesson operations on behalf of a user; another user's course or lesson is reported as not found. */
+export interface LessonsService {
+  list(userId: string, courseId: string): Promise<Lesson[]>;
+  getById(userId: string, lessonId: string): Promise<Lesson>;
+  create(userId: string, courseId: string, data: CreateLessonDto): Promise<Lesson>;
+  update(userId: string, lessonId: string, data: UpdateLessonDto): Promise<Lesson>;
+  remove(userId: string, lessonId: string): Promise<void>;
+  reorder(userId: string, courseId: string, lessonIds: string[]): Promise<Lesson[]>;
+}
+
+export function toLessonDto(record: LessonRecord): Lesson {
+  return {
+    id: record.id,
+    courseId: record.courseId,
+    position: record.position,
+    title: record.title,
+    topic: record.topic,
+    description: record.description,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+// 404 rather than 403 for another user's data, so ids do not reveal what exists.
+const courseNotFound = (id: string) => HttpError.notFound(`Course ${id} not found`);
+const lessonNotFound = (id: string) => HttpError.notFound(`Lesson ${id} not found`);
+
+export function createLessonsService(repository: LessonsRepository): LessonsService {
+  return {
+    async list(userId, courseId) {
+      const records = await repository.listForOwner(courseId, userId);
+      if (!records) throw courseNotFound(courseId);
+      return records.map(toLessonDto);
+    },
+
+    async getById(userId, lessonId) {
+      const record = await repository.findByIdForOwner(lessonId, userId);
+      if (!record) throw lessonNotFound(lessonId);
+      return toLessonDto(record);
+    },
+
+    async create(userId, courseId, data) {
+      const record = await repository.create(courseId, userId, data);
+      if (!record) throw courseNotFound(courseId);
+      return toLessonDto(record);
+    },
+
+    async update(userId, lessonId, data) {
+      const record = await repository.update(lessonId, userId, data);
+      if (!record) throw lessonNotFound(lessonId);
+      return toLessonDto(record);
+    },
+
+    async remove(userId, lessonId) {
+      const deleted = await repository.delete(lessonId, userId);
+      if (!deleted) throw lessonNotFound(lessonId);
+    },
+
+    async reorder(userId, courseId, lessonIds) {
+      const result = await repository.reorder(courseId, userId, lessonIds);
+      if (result.kind === 'courseNotFound') throw courseNotFound(courseId);
+      if (result.kind === 'lessonIdsMismatch') {
+        // Usually a stale client: a lesson was added or removed in another tab since it loaded.
+        throw new HttpError(
+          400,
+          ERROR_CODE.ValidationError,
+          'lessonIds must list every lesson of the course exactly once',
+        );
+      }
+      return result.lessons.map(toLessonDto);
+    },
+  };
+}

@@ -3,6 +3,7 @@ import {
   ERROR_CODE,
   USER_ROLE,
   type Course,
+  type Lesson,
   type Profile,
   type Todo,
 } from '@strainer/shared';
@@ -15,6 +16,7 @@ import { createApp } from './app.js';
 import { HttpError } from './errors/HttpError.js';
 import type { GetSessionUser, SessionUser } from './modules/auth/session.js';
 import type { CoursesService } from './modules/courses/courses.service.js';
+import type { LessonsService } from './modules/lessons/lessons.service.js';
 import type { ProfileService } from './modules/profile/profile.service.js';
 import type { TodosService } from './modules/todos/todos.service.js';
 
@@ -64,6 +66,30 @@ function createCoursesServiceMock() {
   } satisfies CoursesService;
 }
 
+const LESSON_ID = '9d0e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a';
+
+const lesson: Lesson = {
+  id: LESSON_ID,
+  courseId: ID,
+  position: 1,
+  title: 'Lesson 1',
+  topic: null,
+  description: null,
+  createdAt: '2026-01-01T10:00:00.000Z',
+  updatedAt: '2026-01-01T10:00:00.000Z',
+};
+
+function createLessonsServiceMock() {
+  return {
+    list: vi.fn<LessonsService['list']>(),
+    getById: vi.fn<LessonsService['getById']>(),
+    create: vi.fn<LessonsService['create']>(),
+    update: vi.fn<LessonsService['update']>(),
+    remove: vi.fn<LessonsService['remove']>(),
+    reorder: vi.fn<LessonsService['reorder']>(),
+  } satisfies LessonsService;
+}
+
 function createServiceMock() {
   return {
     list: vi.fn<TodosService['list']>(),
@@ -82,6 +108,7 @@ describe('app', () => {
   let getSessionUser: Mock<GetSessionUser>;
   let profileService: ReturnType<typeof createProfileServiceMock>;
   let coursesService: ReturnType<typeof createCoursesServiceMock>;
+  let lessonsService: ReturnType<typeof createLessonsServiceMock>;
 
   beforeEach(() => {
     service = createServiceMock();
@@ -91,6 +118,7 @@ describe('app', () => {
     getSessionUser = vi.fn<GetSessionUser>().mockResolvedValue(null);
     profileService = createProfileServiceMock();
     coursesService = createCoursesServiceMock();
+    lessonsService = createLessonsServiceMock();
     app = createApp({
       logger: pino({ level: 'silent' }),
       todosService: service,
@@ -98,6 +126,7 @@ describe('app', () => {
       getSessionUser,
       profileService,
       coursesService,
+      lessonsService,
     });
   });
 
@@ -324,6 +353,119 @@ describe('app', () => {
 
       expect(response.status).toBe(204);
       expect(coursesService.remove).toHaveBeenCalledWith(ID, ID);
+    });
+  });
+
+  describe('/api/courses/:courseId/lessons', () => {
+    it('responds 401 without a session', async () => {
+      const response = await request(app).get(`/api/courses/${ID}/lessons`);
+
+      expect(response.status).toBe(401);
+      expect(lessonsService.list).not.toHaveBeenCalled();
+    });
+
+    it('GET lists the lessons of a course', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.list.mockResolvedValue([lesson]);
+
+      const response = await request(app).get(`/api/courses/${ID}/lessons`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([lesson]);
+      expect(lessonsService.list).toHaveBeenCalledWith(ID, ID);
+    });
+
+    it('GET rejects a malformed course id with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app).get('/api/courses/not-a-uuid/lessons');
+
+      expect(response.status).toBe(400);
+      expect(lessonsService.list).not.toHaveBeenCalled();
+    });
+
+    it('POST creates a lesson without a title and responds 201', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.create.mockResolvedValue(lesson);
+
+      const response = await request(app).post(`/api/courses/${ID}/lessons`).send({});
+
+      expect(response.status).toBe(201);
+      expect(response.body).toEqual(lesson);
+      expect(lessonsService.create).toHaveBeenCalledWith(ID, ID, {});
+    });
+
+    it('PUT /order passes the new order to the service', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.reorder.mockResolvedValue([lesson]);
+
+      const response = await request(app)
+        .put(`/api/courses/${ID}/lessons/order`)
+        .send({ lessonIds: [LESSON_ID] });
+
+      expect(response.status).toBe(200);
+      expect(lessonsService.reorder).toHaveBeenCalledWith(ID, ID, [LESSON_ID]);
+    });
+
+    it('PUT /order rejects duplicate ids with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app)
+        .put(`/api/courses/${ID}/lessons/order`)
+        .send({ lessonIds: [LESSON_ID, LESSON_ID] });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe(ERROR_CODE.ValidationError);
+      expect(lessonsService.reorder).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('/api/lessons', () => {
+    it('responds 401 without a session', async () => {
+      const response = await request(app).get(`/api/lessons/${LESSON_ID}`);
+
+      expect(response.status).toBe(401);
+      expect(lessonsService.getById).not.toHaveBeenCalled();
+    });
+
+    it('GET /:lessonId returns a lesson', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.getById.mockResolvedValue(lesson);
+
+      const response = await request(app).get(`/api/lessons/${LESSON_ID}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(lesson);
+      expect(lessonsService.getById).toHaveBeenCalledWith(ID, LESSON_ID);
+    });
+
+    it('PATCH turns a blank title into a request for the default title', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.update.mockResolvedValue(lesson);
+
+      const response = await request(app).patch(`/api/lessons/${LESSON_ID}`).send({ title: '  ' });
+
+      expect(response.status).toBe(200);
+      expect(lessonsService.update).toHaveBeenCalledWith(ID, LESSON_ID, { title: null });
+    });
+
+    it('PATCH rejects an empty update with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      const response = await request(app).patch(`/api/lessons/${LESSON_ID}`).send({});
+
+      expect(response.status).toBe(400);
+      expect(lessonsService.update).not.toHaveBeenCalled();
+    });
+
+    it('DELETE removes a lesson and responds 204', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.remove.mockResolvedValue();
+
+      const response = await request(app).delete(`/api/lessons/${LESSON_ID}`);
+
+      expect(response.status).toBe(204);
+      expect(lessonsService.remove).toHaveBeenCalledWith(ID, LESSON_ID);
     });
   });
 
