@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { coursesApi } from '@/lib/api/courses';
+import { lessonsApi } from '@/lib/api/lessons';
 
 import { CourseEditor } from './CourseEditor';
 
@@ -13,6 +14,18 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 vi.mock('@/lib/api/courses', () => ({
   coursesApi: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() },
+}));
+
+// The lesson list has its own tests; here it only needs to load.
+vi.mock('@/lib/api/lessons', () => ({
+  lessonsApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    reorder: vi.fn(),
+    get: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
 }));
 
 const api = vi.mocked(coursesApi);
@@ -29,6 +42,7 @@ const course: Course = {
 describe('CourseEditor', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(lessonsApi.list).mockResolvedValue([]);
   });
 
   it('saves the course and shows the new title', async () => {

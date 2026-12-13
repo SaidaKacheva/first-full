@@ -25,7 +25,7 @@ export class NetworkError extends Error {
 }
 
 interface RequestOptions<TSchema extends z.ZodType> {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Validates the response payload; omit for empty (204) responses. */
   schema?: TSchema;

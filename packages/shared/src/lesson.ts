@@ -9,27 +9,24 @@ export function defaultLessonTitle(position: number): string {
   return `Lesson ${position}`;
 }
 
-// A blank title is not an error: `null` tells the API to use defaultLessonTitle() for the lesson's
-// current position, on create and on update alike.
-const lessonTitleInputSchema = z
-  .string()
-  .trim()
-  .max(LESSON_TITLE_MAX_LENGTH, `Title must be at most ${LESSON_TITLE_MAX_LENGTH} characters`)
-  .nullable()
-  .transform((value) => (value === '' ? null : value));
-
-// Blank optional texts are stored as null rather than "".
-function optionalTextSchema(label: string, maxLength: number) {
-  return z
-    .string()
-    .trim()
-    .max(maxLength, `${label} must be at most ${maxLength} characters`)
-    .nullable()
-    .transform((value) => (value === '' ? null : value));
+// The fields as typed, e.g. in a form: trimmed and limited in length. A blank value is allowed.
+function textSchema(label: string, maxLength: number) {
+  return z.string().trim().max(maxLength, `${label} must be at most ${maxLength} characters`);
 }
 
-const lessonTopicSchema = optionalTextSchema('Topic', LESSON_TOPIC_MAX_LENGTH);
-const lessonDescriptionSchema = optionalTextSchema('Description', LESSON_DESCRIPTION_MAX_LENGTH);
+export const lessonTitleTextSchema = textSchema('Title', LESSON_TITLE_MAX_LENGTH);
+export const lessonTopicTextSchema = textSchema('Topic', LESSON_TOPIC_MAX_LENGTH);
+export const lessonDescriptionTextSchema = textSchema('Description', LESSON_DESCRIPTION_MAX_LENGTH);
+
+// Blank texts become null. For the title, `null` tells the API to use defaultLessonTitle() for the
+// lesson's current position, on create and on update alike; optional texts are stored as null.
+function blankAsNull(schema: z.ZodString) {
+  return schema.nullable().transform((value) => (value === '' ? null : value));
+}
+
+const lessonTitleInputSchema = blankAsNull(lessonTitleTextSchema);
+const lessonTopicSchema = blankAsNull(lessonTopicTextSchema);
+const lessonDescriptionSchema = blankAsNull(lessonDescriptionTextSchema);
 
 export const lessonSchema = z.object({
   id: z.uuid(),

@@ -1,0 +1,84 @@
+@use '../../../../styles/variables' as *;
+
+// Below this viewport width the three row buttons would leave the content too narrow (about 130px
+// on a 375px phone, so a long title broke into seven lines); they move to a line of their own.
+$stacked-max-width: 479px;
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-areas: 'handle content actions';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: $space-1;
+  min-height: $tap-target-min;
+  padding: $space-1;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+}
+
+// Lifted above its neighbours while they slide out of the way.
+.dragging {
+  z-index: 1;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+.content {
+  grid-area: content;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+@media (max-width: $stacked-max-width) {
+  .item {
+    grid-template-areas:
+      'handle content'
+      'handle actions';
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+// Icon-only buttons: just the icon, with a full tap target.
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover:not(:disabled) {
+    color: $color-text;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.handle {
+  grid-area: handle;
+  cursor: grab;
+  // The browser must not scroll, select text or open the iOS callout when a drag starts here.
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  &:active:not(:disabled) {
+    cursor: grabbing;
+  }
+}
