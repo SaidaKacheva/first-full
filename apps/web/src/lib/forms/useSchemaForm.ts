@@ -42,7 +42,8 @@ export function useSchemaForm<TField extends string, TOutput>(
       name: field,
       value: values[field],
       error: isSubmitted || touched[field] ? errors[field] : undefined,
-      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      // Same handler for single- and multi-line fields.
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { value } = event.target;
         setValues((current) => ({ ...current, [field]: value }));
       },
