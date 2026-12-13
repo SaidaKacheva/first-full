@@ -12,8 +12,6 @@ import { createPrismaLessonsRepository } from '../../../src/modules/lessons/less
 import { createLessonsService } from '../../../src/modules/lessons/lessons.service.js';
 import { createPrismaProfileRepository } from '../../../src/modules/profile/profile.repository.js';
 import { createProfileService } from '../../../src/modules/profile/profile.service.js';
-import { createPrismaTodosRepository } from '../../../src/modules/todos/todos.repository.js';
-import { createTodosService } from '../../../src/modules/todos/todos.service.js';
 
 export const APP_URL = 'http://localhost:3000';
 
@@ -55,7 +53,6 @@ export function createTestApp({
   });
   const app = createApp({
     logger,
-    todosService: createTodosService(createPrismaTodosRepository(prisma)),
     authHandler: toNodeHandler(auth),
     getSessionUser: createGetSessionUser(auth),
     profileService: createProfileService(createPrismaProfileRepository(prisma)),

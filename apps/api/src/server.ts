@@ -13,8 +13,6 @@ import { createPrismaLessonsRepository } from './modules/lessons/lessons.reposit
 import { createLessonsService } from './modules/lessons/lessons.service.js';
 import { createPrismaProfileRepository } from './modules/profile/profile.repository.js';
 import { createProfileService } from './modules/profile/profile.service.js';
-import { createPrismaTodosRepository } from './modules/todos/todos.repository.js';
-import { createTodosService } from './modules/todos/todos.service.js';
 
 const env = parseEnv();
 const logger = createLogger(env);
@@ -24,7 +22,6 @@ const auth = createAuth({ prisma, env, mailer, logger });
 
 const app = createApp({
   logger,
-  todosService: createTodosService(createPrismaTodosRepository(prisma)),
   authHandler: toNodeHandler(auth),
   getSessionUser: createGetSessionUser(auth),
   profileService: createProfileService(createPrismaProfileRepository(prisma)),

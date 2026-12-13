@@ -12,7 +12,7 @@ test('shows the landing to guests', async ({ page }) => {
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(WELCOME);
   await expect(main.getByRole('region', { name: WELCOME })).toBeVisible();
   await expect(main.getByRole('region', { name: DEMO })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'New todo' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'New course' })).toHaveCount(0);
 });
 
 test('describes the landing for search engines', async ({ page }) => {
@@ -29,12 +29,12 @@ test('describes the landing for search engines', async ({ page }) => {
   );
 });
 
-test('shows the todo list to signed-in users', async ({ page }, testInfo) => {
+test('shows the course list to signed-in users', async ({ page }, testInfo) => {
   await signUp(page, 'Home Tester', uniqueEmail('home', testInfo.project.name));
 
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Todos');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
   await expect(page.getByRole('region', { name: WELCOME })).toHaveCount(0);
 });
 

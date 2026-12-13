@@ -16,14 +16,17 @@ const courseTitleSchema = z
   .min(1, 'Title is required')
   .max(COURSE_TITLE_MAX_LENGTH, `Title must be at most ${COURSE_TITLE_MAX_LENGTH} characters`);
 
-// A blank description means "no description", so it is stored as null rather than "".
-const courseDescriptionSchema = z
+/** The description as typed, e.g. in a form field: trimmed and limited in length. */
+export const courseDescriptionTextSchema = z
   .string()
   .trim()
   .max(
     COURSE_DESCRIPTION_MAX_LENGTH,
     `Description must be at most ${COURSE_DESCRIPTION_MAX_LENGTH} characters`,
-  )
+  );
+
+// A blank description means "no description", so it is stored as null rather than "".
+const courseDescriptionSchema = courseDescriptionTextSchema
   .nullable()
   .transform((value) => (value === '' ? null : value));
 
