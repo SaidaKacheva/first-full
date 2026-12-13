@@ -75,4 +75,48 @@ describe('articleSchema', () => {
   it('rejects an unknown version', () => {
     expect(articleSchema.safeParse({ version: 2, blocks: [] }).success).toBe(false);
   });
+
+  it('accepts image and video blocks and drops blank captions', () => {
+    const result = articleSchema.parse({
+      version: 1,
+      blocks: [
+        {
+          id: ID_1,
+          type: 'image',
+          url: ' https://example.com/a.png ',
+          alt: ' A cat ',
+          caption: '  ',
+        },
+        { id: ID_2, type: 'video', provider: 'youtube', videoId: 'dQw4w9WgXcQ', caption: 'Intro' },
+      ],
+    });
+
+    expect(result.blocks).toEqual([
+      { id: ID_1, type: 'image', url: 'https://example.com/a.png', alt: 'A cat' },
+      { id: ID_2, type: 'video', provider: 'youtube', videoId: 'dQw4w9WgXcQ', caption: 'Intro' },
+    ]);
+  });
+
+  it('reports image problems at their fields', () => {
+    const result = articleSchema.safeParse({
+      version: 1,
+      blocks: [{ id: ID_1, type: 'image', url: 'http://example.com/a.png', alt: '' }],
+    });
+
+    expect(result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
+      ['blocks.0.url', 'Image address must start with https://'],
+      ['blocks.0.alt', 'Alt text is required'],
+    ]);
+  });
+
+  it('rejects a video id that does not match its provider', () => {
+    for (const block of [
+      { id: ID_1, type: 'video', provider: 'youtube', videoId: '' },
+      { id: ID_1, type: 'video', provider: 'vimeo', videoId: 'dQw4w9WgXcQ' },
+      { id: ID_1, type: 'video', provider: 'youtube', videoId: '../../evil1' },
+    ]) {
+      const result = articleSchema.safeParse({ version: 1, blocks: [block] });
+      expect(result.error?.issues[0]?.path).toEqual(['blocks', 0, 'videoId']);
+    }
+  });
 });
