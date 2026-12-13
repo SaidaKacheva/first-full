@@ -7,7 +7,7 @@ import {
   createCourseSchema,
   type CreateCourseDto,
 } from '@strainer/shared';
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 
 import { Button } from '@/components/Button/Button';
@@ -32,6 +32,8 @@ interface CourseFormProps {
   /** Shown after a successful save until the next edit; omit when the page moves on instead. */
   savedMessage?: string;
   onSubmit: (data: CreateCourseDto) => Promise<void>;
+  /** Reports unsaved changes, for navigations the guard cannot see (e.g. opening a new lesson). */
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 const EMPTY_VALUES: CourseFormValues = { title: '', description: '' };
@@ -53,6 +55,7 @@ export function CourseForm({
   submitLabel,
   savedMessage,
   onSubmit,
+  onDirtyChange,
 }: CourseFormProps) {
   const { values, fieldProps, validate } = useSchemaForm(courseFormSchema, initialValues);
   const { isSubmitting, formError, submit } = useFormSubmit(onSubmit);
@@ -62,6 +65,10 @@ export function CourseForm({
 
   const isDirty = !isSameValues(values, savedValues);
   const { isLeaveDialogOpen, confirmLeave, cancelLeave } = useUnsavedChangesGuard(isDirty);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,6 +89,8 @@ export function CourseForm({
       <form className={styles.form} noValidate onSubmit={(event) => void handleSubmit(event)}>
         <TextField
           label="Title"
+          // Free text: nothing for the browser to fill in, and past entries would only get in the way.
+          autoComplete="off"
           maxLength={COURSE_TITLE_MAX_LENGTH}
           required
           {...fieldProps('title')}

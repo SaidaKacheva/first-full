@@ -1,0 +1,94 @@
+@use '../../styles/variables' as *;
+
+.section {
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $color-border;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+  margin-bottom: $space-2;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+// The whole text area of the row opens the lesson.
+.lesson {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: $tap-target-min;
+  padding: 0 $space-1;
+  border-radius: $radius;
+  color: $color-text;
+  text-decoration: none;
+
+  &:hover .lessonTitle,
+  &:focus-visible .lessonTitle {
+    color: $color-primary;
+  }
+}
+
+.lessonTitle {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  transition: $transition-color;
+}
+
+.lessonTopic {
+  overflow-wrap: anywhere;
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+// Icon-only button: just the icon, with a full tap target.
+.deleteButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover:not(:disabled) {
+    color: $color-danger;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.errorState {
+  color: $color-danger;
+}
+
+.retryButton {
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  cursor: pointer;
+}

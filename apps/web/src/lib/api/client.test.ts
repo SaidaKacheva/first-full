@@ -50,6 +50,17 @@ describe('apiRequest', () => {
     });
   });
 
+  it('sends PUT requests', async () => {
+    const fetchMock = mockFetch(Response.json([]));
+
+    await apiRequest('/courses/1/lessons/order', { method: 'PUT', body: { lessonIds: [] } });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/courses/1/lessons/order',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+  });
+
   it('resolves to undefined for empty responses', async () => {
     mockFetch(new Response(null, { status: 204 }));
 

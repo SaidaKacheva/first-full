@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { CourseForm } from '@/components/CourseForm/CourseForm';
+import { LessonList } from '@/components/LessonList/LessonList';
 import { PageCard } from '@/components/PageCard/PageCard';
 import { getAuthErrorMessage } from '@/lib/api/auth';
 import { LOAD_STATUS } from '@/lib/api/loadStatus';
@@ -33,6 +34,7 @@ export function CourseEditor({ courseId }: CourseEditorProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isFormDirty, setIsFormDirty] = useState(false);
 
   async function handleDelete() {
     setIsDeleting(true);
@@ -54,7 +56,9 @@ export function CourseEditor({ courseId }: CourseEditorProps) {
           submitLabel="Save"
           savedMessage="Course saved."
           onSubmit={save}
+          onDirtyChange={setIsFormDirty}
         />
+        <LessonList courseId={courseId} hasUnsavedChanges={isFormDirty} />
         <div className={styles.danger}>
           <Button
             variant="danger"

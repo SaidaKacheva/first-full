@@ -5,6 +5,8 @@ import {
   LESSON_TITLE_MAX_LENGTH,
   createLessonSchema,
   defaultLessonTitle,
+  lessonTitleTextSchema,
+  lessonTopicTextSchema,
   reorderLessonsSchema,
   updateLessonSchema,
 } from './lesson.js';
@@ -75,5 +77,20 @@ describe('reorderLessonsSchema', () => {
   it('rejects an empty list and malformed ids', () => {
     expect(reorderLessonsSchema.safeParse({ lessonIds: [] }).success).toBe(false);
     expect(reorderLessonsSchema.safeParse({ lessonIds: ['nope'] }).success).toBe(false);
+  });
+});
+
+describe('lesson text schemas', () => {
+  it('trim the value and keep a blank one as an empty string', () => {
+    expect(lessonTitleTextSchema.parse('  Greetings ')).toBe('Greetings');
+    expect(lessonTopicTextSchema.parse('   ')).toBe('');
+  });
+
+  it('reject a value longer than the limit with the field name', () => {
+    const result = lessonTitleTextSchema.safeParse('a'.repeat(LESSON_TITLE_MAX_LENGTH + 1));
+
+    expect(result.error?.issues[0]?.message).toBe(
+      `Title must be at most ${LESSON_TITLE_MAX_LENGTH} characters`,
+    );
   });
 });

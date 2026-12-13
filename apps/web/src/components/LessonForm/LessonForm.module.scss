@@ -1,0 +1,13 @@
+@use '../../styles/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  // The reserved error line under each field already separates the fields.
+  gap: $space-1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

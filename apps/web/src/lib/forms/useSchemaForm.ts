@@ -60,5 +60,6 @@ export function useSchemaForm<TField extends string, TOutput>(
     return result.success ? result.data : null;
   }
 
-  return { values, fieldProps, validate };
+  // `setValues` replaces what the form shows, e.g. with the values the server saved.
+  return { values, setValues, fieldProps, validate };
 }
