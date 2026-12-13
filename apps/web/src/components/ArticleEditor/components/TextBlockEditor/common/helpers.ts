@@ -27,14 +27,37 @@ export function wrapSelection(value: string, start: number, end: number, marker:
   };
 }
 
+// Characters a backslash makes plain text, as in parseInline.
+const ESCAPABLE = new Set(['*', '[', ']', '(', ')', '\\']);
+
+/**
+ * Makes text safe as a link label: unescaped brackets would end the label early, and a backslash at
+ * the end would escape the closing `]`. Escapes the text already has stay as they are.
+ */
+function escapeLinkText(text: string): string {
+  let result = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text.charAt(i);
+    const next = text.charAt(i + 1);
+    if (char === '\\' && ESCAPABLE.has(next)) {
+      result += char + next;
+      i += 1;
+    } else if (char === '[' || char === ']' || (char === '\\' && next === '')) {
+      result += `\\${char}`;
+    } else {
+      result += char;
+    }
+  }
+  return result;
+}
+
 /**
  * Turns the selection into `[selection](url)`, or inserts `[link text](url)`, and selects the link
- * text so it can be typed over. Brackets in the text are escaped and parentheses in the URL encoded,
- * so neither ends the link early.
+ * text so it can be typed over. Parentheses in the URL are encoded, so they do not end the link early.
  */
 export function insertLink(value: string, start: number, end: number, url: string): TextEdit {
   const [from, to] = trimRange(value, start, end);
-  const text = (value.slice(from, to) || LINK_TEXT_PLACEHOLDER).replace(/[[\]]/g, '\\$&');
+  const text = escapeLinkText(value.slice(from, to) || LINK_TEXT_PLACEHOLDER);
   const href = url.replace(/\(/g, '%28').replace(/\)/g, '%29');
   return {
     value: `${value.slice(0, from)}[${text}](${href})${value.slice(to)}`,

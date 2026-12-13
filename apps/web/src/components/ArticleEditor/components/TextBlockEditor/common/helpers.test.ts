@@ -63,4 +63,22 @@ describe('insertLink', () => {
       },
     ]);
   });
+
+  it('keeps a backslash at the end of the text from escaping the closing bracket', () => {
+    const edit = insertLink('C:\\temp\\', 0, 8, 'https://example.com');
+
+    expect(parseInline(edit.value)).toEqual([
+      {
+        type: 'link',
+        href: 'https://example.com',
+        children: [{ type: 'text', value: 'C:\\temp\\' }],
+      },
+    ]);
+  });
+
+  it('leaves existing escapes in the text as they are', () => {
+    const edit = insertLink('\\*not italic\\*', 0, 15, 'https://example.com');
+
+    expect(edit.value).toBe('[\\*not italic\\*](https://example.com)');
+  });
 });
