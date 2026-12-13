@@ -7,7 +7,18 @@
   gap: $space-1;
 }
 
-.actions {
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-3;
+  // Above the home indicator; the side insets are already in the page padding.
+  padding: $space-3 0 calc(#{$space-3} + env(safe-area-inset-bottom));
+  border-top: 1px solid $color-border;
+  background: $color-surface;
 }

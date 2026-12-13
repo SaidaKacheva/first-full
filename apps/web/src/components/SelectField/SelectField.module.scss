@@ -1,0 +1,46 @@
+@use '../../styles/variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.control {
+  // Anchors the chevron inside the select.
+  position: relative;
+  display: flex;
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  min-height: $tap-target-min;
+  padding: 0 $tap-target-min 0 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  font-size: $font-size-input;
+  outline: none;
+  // The native arrow differs between platforms; the chevron replaces it.
+  appearance: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    border-color: $color-primary;
+  }
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: $space-3;
+  color: $color-icon-subtle;
+  pointer-events: none;
+  transform: translateY(-50%);
+}

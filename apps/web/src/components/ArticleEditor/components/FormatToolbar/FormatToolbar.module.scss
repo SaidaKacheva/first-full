@@ -1,0 +1,25 @@
+@use '../../../../styles/variables' as *;
+
+.toolbar {
+  display: flex;
+}
+
+// Icon-only buttons: just the icon, with a full tap target.
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-text;
+  }
+}

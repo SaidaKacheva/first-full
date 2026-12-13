@@ -12,7 +12,7 @@ interface TextFieldProps {
   value: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onBlur?: () => void;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'url';
   autoComplete?: HTMLInputAutoCompleteAttribute;
   maxLength?: number;
   /** For new-password fields: lets Safari generate a password that meets the rules. */
@@ -70,7 +70,7 @@ export function TextField({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          // Emails and passwords must reach the server exactly as typed.
+          // Emails, passwords and links must reach the server exactly as typed.
           autoCapitalize={type === 'text' ? undefined : 'none'}
           autoCorrect={type === 'text' ? undefined : 'off'}
           spellCheck={type === 'text' ? undefined : false}

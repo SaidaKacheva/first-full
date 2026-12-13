@@ -1,16 +1,18 @@
 import {
-  lessonListSchema,
   lessonSchema,
+  lessonSummaryListSchema,
   type CreateLessonDto,
   type Lesson,
+  type LessonSummary,
   type UpdateLessonDto,
 } from '@strainer/shared';
 
 import { apiRequest } from './client';
 
 export const lessonsApi = {
-  list: (courseId: string): Promise<Lesson[]> =>
-    apiRequest(`/courses/${courseId}/lessons`, { schema: lessonListSchema }),
+  /** The course's lessons in order, without their articles. */
+  list: (courseId: string): Promise<LessonSummary[]> =>
+    apiRequest(`/courses/${courseId}/lessons`, { schema: lessonSummaryListSchema }),
 
   create: (courseId: string, data: CreateLessonDto = {}): Promise<Lesson> =>
     apiRequest(`/courses/${courseId}/lessons`, {
@@ -20,11 +22,11 @@ export const lessonsApi = {
     }),
 
   /** Saves the complete new order; responds with the lessons renumbered from 1. */
-  reorder: (courseId: string, lessonIds: string[]): Promise<Lesson[]> =>
+  reorder: (courseId: string, lessonIds: string[]): Promise<LessonSummary[]> =>
     apiRequest(`/courses/${courseId}/lessons/order`, {
       method: 'PUT',
       body: { lessonIds },
-      schema: lessonListSchema,
+      schema: lessonSummaryListSchema,
     }),
 
   get: (lessonId: string): Promise<Lesson> =>

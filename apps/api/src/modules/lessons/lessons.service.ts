@@ -1,25 +1,27 @@
 import {
   ERROR_CODE,
+  articleSchema,
   type CreateLessonDto,
   type Lesson,
+  type LessonSummary,
   type UpdateLessonDto,
 } from '@strainer/shared';
 
 import { HttpError } from '../../errors/HttpError.js';
 
-import type { LessonRecord, LessonsRepository } from './lessons.repository.js';
+import type { LessonRecord, LessonSummaryRecord, LessonsRepository } from './lessons.repository.js';
 
 /** Lesson operations on behalf of a user; another user's course or lesson is reported as not found. */
 export interface LessonsService {
-  list(userId: string, courseId: string): Promise<Lesson[]>;
+  list(userId: string, courseId: string): Promise<LessonSummary[]>;
   getById(userId: string, lessonId: string): Promise<Lesson>;
   create(userId: string, courseId: string, data: CreateLessonDto): Promise<Lesson>;
   update(userId: string, lessonId: string, data: UpdateLessonDto): Promise<Lesson>;
   remove(userId: string, lessonId: string): Promise<void>;
-  reorder(userId: string, courseId: string, lessonIds: string[]): Promise<Lesson[]>;
+  reorder(userId: string, courseId: string, lessonIds: string[]): Promise<LessonSummary[]>;
 }
 
-export function toLessonDto(record: LessonRecord): Lesson {
+export function toLessonSummaryDto(record: LessonSummaryRecord): LessonSummary {
   return {
     id: record.id,
     courseId: record.courseId,
@@ -32,6 +34,19 @@ export function toLessonDto(record: LessonRecord): Lesson {
   };
 }
 
+/**
+ * Throws on a stored article that does not match the schema: that is a bug or a bad manual edit.
+ * A plain Error (not the ZodError) makes it a logged 500 rather than a 400 blaming the request,
+ * and keeps the broken data away from an editor that cannot handle it.
+ */
+export function toLessonDto(record: LessonRecord): Lesson {
+  const article = articleSchema.safeParse(record.article);
+  if (!article.success) {
+    throw new Error(`Lesson ${record.id} has an invalid stored article`, { cause: article.error });
+  }
+  return { ...toLessonSummaryDto(record), article: article.data };
+}
+
 // 404 rather than 403 for another user's data, so ids do not reveal what exists.
 const courseNotFound = (id: string) => HttpError.notFound(`Course ${id} not found`);
 const lessonNotFound = (id: string) => HttpError.notFound(`Lesson ${id} not found`);
@@ -41,7 +56,7 @@ export function createLessonsService(repository: LessonsRepository): LessonsServ
     async list(userId, courseId) {
       const records = await repository.listForOwner(courseId, userId);
       if (!records) throw courseNotFound(courseId);
-      return records.map(toLessonDto);
+      return records.map(toLessonSummaryDto);
     },
 
     async getById(userId, lessonId) {
@@ -78,7 +93,7 @@ export function createLessonsService(repository: LessonsRepository): LessonsServ
           'lessonIds must list every lesson of the course exactly once',
         );
       }
-      return result.lessons.map(toLessonDto);
+      return result.lessons.map(toLessonSummaryDto);
     },
   };
 }

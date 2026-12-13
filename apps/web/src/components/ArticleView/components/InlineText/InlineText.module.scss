@@ -1,0 +1,13 @@
+@use '../../../../styles/variables' as *;
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-text-muted;
+  }
+}

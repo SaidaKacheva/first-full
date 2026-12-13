@@ -1,6 +1,6 @@
 'use client';
 
-import type { Lesson } from '@strainer/shared';
+import type { LessonSummary } from '@strainer/shared';
 import { Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -30,7 +30,7 @@ export function LessonList({ courseId, hasUnsavedChanges }: LessonListProps) {
     useLessons(courseId);
   const [isAdding, setIsAdding] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
-  const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+  const [lessonToDelete, setLessonToDelete] = useState<LessonSummary | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 

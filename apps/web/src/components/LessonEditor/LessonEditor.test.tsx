@@ -33,6 +33,7 @@ const lesson: Lesson = {
   title: 'Greetings',
   topic: null,
   description: null,
+  article: { version: 1, blocks: [] },
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
 };

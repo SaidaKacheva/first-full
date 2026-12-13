@@ -15,6 +15,9 @@ import type { LessonsService } from './modules/lessons/lessons.service.js';
 import { createProfileRouter } from './modules/profile/profile.router.js';
 import type { ProfileService } from './modules/profile/profile.service.js';
 
+const DEFAULT_BODY_LIMIT = '100kb';
+const LESSON_BODY_LIMIT = '1mb';
+
 export interface AppDependencies {
   logger: Logger;
   /** Better Auth's Node handler (`toNodeHandler(auth)`); it parses request bodies itself. */
@@ -44,7 +47,10 @@ export function createApp({
   app.use(pinoHttp({ logger }));
   // Must come before express.json(): Better Auth reads the raw body stream itself.
   app.all('/api/auth/*splat', authHandler);
-  app.use(express.json({ limit: '100kb' }));
+  // A lesson carries its whole article, so saving one needs a larger body than other requests.
+  // Registered first: the global parser below skips a body that is already parsed.
+  app.patch('/api/lessons/:lessonId', express.json({ limit: LESSON_BODY_LIMIT }));
+  app.use(express.json({ limit: DEFAULT_BODY_LIMIT }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
