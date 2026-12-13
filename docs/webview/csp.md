@@ -29,8 +29,9 @@ implemented in the shells yet.
   shell asks for the OS permission; if the web page itself must use the browser API, the header in
   `next.config.ts` has to allow it first.
 - **Open external links outside the WebView** (already required by `openExternalUrl()`):
-  `connect-src`, `img-src` and `form-action` allow only the app's own origin, so third-party pages cannot
-  be loaded inside the app's document anyway.
+  `connect-src` and `form-action` allow only the app's own origin, and `frame-src` only the YouTube and
+  Vimeo players, so third-party pages cannot be loaded inside the app's document anyway. `img-src`
+  allows any `https:` image for lesson articles (see [media.md](./media.md)).
 
 ## Web code that depends on this
 
