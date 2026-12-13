@@ -19,10 +19,24 @@
   font-size: 18px;
 }
 
+// The address with its status icon at the right edge, like the edit button in the Name row.
+.row {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+}
+
 .email {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.muted {
-  color: $color-text-muted;
+.confirmed {
+  color: $color-primary;
+}
+
+.notConfirmed {
+  color: $color-danger;
 }

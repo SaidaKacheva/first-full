@@ -14,9 +14,42 @@
   }
 }
 
+// The heading with the add button at the right edge, in line with the icons in the list.
+.header {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .title {
   margin: 0;
   font-size: 18px;
+}
+
+.addButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover:not(:disabled) {
+    color: $color-text;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .muted {

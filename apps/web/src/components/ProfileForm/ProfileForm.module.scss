@@ -1,8 +1,11 @@
 @use '../../styles/variables' as *;
 
-.form {
+.section {
   display: flex;
   flex-direction: column;
-  // The reserved error line under each field already separates the fields.
-  gap: $space-1;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
 }

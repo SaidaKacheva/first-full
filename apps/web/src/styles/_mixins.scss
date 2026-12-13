@@ -17,3 +17,16 @@
 @mixin reserve-lines($count, $font-size) {
   min-height: calc(#{$count} * #{$font-size} * 1.5);
 }
+
+// Hides an element visually but keeps it for screen readers, e.g. a label already given by a heading.
+@mixin visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

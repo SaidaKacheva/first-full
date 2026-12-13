@@ -5,6 +5,7 @@ import { getCurrentProfile } from '@/lib/api/session.server';
 import { getThemeMode } from '@/lib/theme/theme.server';
 
 import { Logo } from './components/Logo/Logo';
+import { UserMenu } from './components/UserMenu/UserMenu';
 import styles from './SiteHeader.module.scss';
 
 export async function SiteHeader() {
@@ -24,9 +25,7 @@ export async function SiteHeader() {
         <div className={styles.actions}>
           <ThemeToggle initialMode={themeMode} />
           {profile ? (
-            <Link className={styles.link} href="/profile">
-              {profile.displayName}
-            </Link>
+            <UserMenu displayName={profile.displayName} />
           ) : (
             <Link className={styles.link} href="/sign-in">
               Sign in

@@ -91,23 +91,23 @@ describe('PasskeyList', () => {
     expect(screen.queryByRole('button', { name: 'Add a passkey' })).not.toBeInTheDocument();
   });
 
-  it('renames a passkey after validating the name', async () => {
+  it('renames a passkey in place after validating the name', async () => {
     const user = userEvent.setup();
     render(<PasskeyList />);
 
     await user.click(await screen.findByRole('button', { name: 'Rename Laptop' }));
-    const name = screen.getByLabelText('Passkey name');
+    const name = screen.getByRole('textbox', { name: 'Passkey name' });
     await user.clear(name);
-    await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(name).toHaveAccessibleDescription('Name is required');
-    expect(passkeyApi.rename).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
     await user.type(name, '  Work laptop ');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(passkeyApi.rename).toHaveBeenCalledWith('passkey-1', 'Work laptop');
     expect(await screen.findByText('Work laptop')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Rename Work laptop' })).toBeInTheDocument();
   });
 
   it('deletes a passkey only after confirmation', async () => {
@@ -116,11 +116,28 @@ describe('PasskeyList', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Delete Laptop' }));
     expect(screen.getByText(/Delete this passkey\?/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
     expect(passkeyApi.remove).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
 
     expect(passkeyApi.remove).toHaveBeenCalledWith('passkey-1');
     expect(await screen.findByText('You have no passkeys yet.')).toBeVisible();
+  });
+
+  it('cancels a deletion with the button or Escape', async () => {
+    const user = userEvent.setup();
+    render(<PasskeyList />);
+    const deleteIcon = await screen.findByRole('button', { name: 'Delete Laptop' });
+
+    await user.click(deleteIcon);
+    const confirmation = screen.getByRole('group', { name: /Delete this passkey\?/ });
+    await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }));
+    expect(deleteIcon).toHaveFocus();
+
+    await user.click(deleteIcon);
+    await user.keyboard('{Escape}');
+    expect(deleteIcon).toHaveFocus();
+    expect(passkeyApi.remove).not.toHaveBeenCalled();
   });
 });

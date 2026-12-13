@@ -1,0 +1,67 @@
+@use '../../styles/variables' as *;
+
+.root {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+// Icon-only button: just the icon, a full tap target. The colour comes from `className` on the root.
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}
+
+// Above the icon and aligned to its right edge, so it stays inside a container the icon ends.
+.tooltip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - #{$space-1});
+  z-index: 1;
+  padding: $space-1 $space-2;
+  border-radius: $space-2;
+  background: $color-text;
+  color: $color-surface;
+  font-size: 14px;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.open .tooltip,
+.button:focus-visible + .tooltip {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 150ms ease;
+}
+
+// Hover only where a real pointer can hover; a tap on a touch screen would otherwise leave it stuck.
+@media (hover: hover) {
+  .button:hover + .tooltip {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip,
+  .open .tooltip,
+  .button:focus-visible + .tooltip,
+  .button:hover + .tooltip {
+    transition: none;
+  }
+}

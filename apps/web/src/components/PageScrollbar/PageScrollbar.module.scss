@@ -1,0 +1,30 @@
+@use '../../styles/variables' as *;
+
+.thumb {
+  position: fixed;
+  // Keep in sync with EDGE_GAP in PageScrollbar.tsx.
+  top: 2px;
+  right: 2px;
+  // Above the sticky header, like an overlay scrollbar.
+  z-index: 2;
+  width: 6px;
+  border-radius: 3px;
+  background: $color-scrollbar-thumb;
+  opacity: 0;
+  // Only shows the position; clicks go to the page underneath.
+  pointer-events: none;
+  transition: opacity 200ms ease;
+
+  // Touch devices and WebViews keep their native overlay scrollbar (see globals.scss).
+  @media (hover: none), (pointer: coarse) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.visible {
+  opacity: 1;
+}

@@ -1,25 +1,20 @@
 'use client';
 
-import {
-  PASSKEY_NAME_MAX_LENGTH,
-  renamePasskeySchema,
-  type PasskeySummary,
-  type RenamePasskeyInput,
-} from '@strainer/shared';
-import { useState, type SubmitEvent } from 'react';
+import { PASSKEY_NAME_MAX_LENGTH, passkeyNameSchema, type PasskeySummary } from '@strainer/shared';
+import { Trash2 } from 'lucide-react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Button } from '@/components/Button/Button';
+import { Expander } from '@/components/Expander/Expander';
 import { FormMessage } from '@/components/FormMessage/FormMessage';
-import { TextField } from '@/components/TextField/TextField';
+import { InlineNameEditor } from '@/components/InlineNameEditor/InlineNameEditor';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
-import { useSchemaForm } from '@/lib/forms/useSchemaForm';
 
 import styles from './PasskeyItem.module.scss';
 
-const MODE = { View: 'view', Rename: 'rename', ConfirmDelete: 'confirmDelete' } as const;
-type Mode = (typeof MODE)[keyof typeof MODE];
-
 const DEFAULT_NAME = 'Passkey';
+const ICON_SIZE = 18;
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
 interface PasskeyItemProps {
@@ -28,88 +23,86 @@ interface PasskeyItemProps {
   onRemove: (id: string) => Promise<void>;
 }
 
+/** One passkey: its name with rename and delete buttons, and when it was added below. */
 export function PasskeyItem({ passkey, onRename, onRemove }: PasskeyItemProps) {
   const name = passkey.name ?? DEFAULT_NAME;
-  const [mode, setMode] = useState<Mode>(MODE.View);
-  const { fieldProps, validate } = useSchemaForm(renamePasskeySchema, { name });
-  const renameRequest = useFormSubmit(async ({ name: newName }: RenamePasskeyInput) => {
-    await onRename(passkey.id, newName);
-  });
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const removeRequest = useFormSubmit(async () => {
     await onRemove(passkey.id);
   });
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const confirmButtonsRef = useRef<HTMLDivElement>(null);
+  const questionId = useId();
 
-  async function handleRename(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = validate();
-    if (data && (await renameRequest.submit(data))) setMode(MODE.View);
+  function openConfirm() {
+    removeRequest.clearError();
+    // Commits at once so focus can move into the confirmation within the same tap.
+    flushSync(() => setIsConfirmingDelete(true));
+    confirmButtonsRef.current?.querySelector('button')?.focus();
   }
 
-  if (mode === MODE.Rename) {
-    return (
-      <li className={styles.item}>
-        <form className={styles.form} noValidate onSubmit={(event) => void handleRename(event)}>
-          <TextField
-            label="Passkey name"
-            maxLength={PASSKEY_NAME_MAX_LENGTH}
-            required
-            {...fieldProps('name')}
-          />
-          <FormMessage message={renameRequest.formError} />
-          <div className={styles.actions}>
-            <Button type="submit" isLoading={renameRequest.isSubmitting}>
-              Save
-            </Button>
-            <Button variant="secondary" onClick={() => setMode(MODE.View)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </li>
-    );
+  function closeConfirm() {
+    flushSync(() => setIsConfirmingDelete(false));
+    deleteButtonRef.current?.focus();
+  }
+
+  function handleConfirmKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape' && !removeRequest.isSubmitting) closeConfirm();
   }
 
   return (
     <li className={styles.item}>
-      <p className={styles.name}>{name}</p>
-      <p className={styles.meta}>
-        Added {dateFormat.format(new Date(passkey.createdAt))}
-        {passkey.backedUp && ' · Synced across your devices'}
-      </p>
-      {mode === MODE.ConfirmDelete ? (
-        <div className={styles.confirm}>
-          <p>Delete this passkey? You will no longer be able to sign in with it.</p>
+      <InlineNameEditor
+        name={name}
+        label="Passkey name"
+        editLabel={`Rename ${name}`}
+        schema={passkeyNameSchema}
+        maxLength={PASSKEY_NAME_MAX_LENGTH}
+        savedMessage="Passkey renamed."
+        onSave={(newName) => onRename(passkey.id, newName)}
+        isActionsHidden={isConfirmingDelete}
+        actions={
+          <button
+            ref={deleteButtonRef}
+            type="button"
+            className={styles.deleteButton}
+            aria-label={`Delete ${name}`}
+            onClick={openConfirm}
+          >
+            <Trash2 size={ICON_SIZE} aria-hidden="true" />
+          </button>
+        }
+      />
+      <Expander isOpen={isConfirmingDelete}>
+        <div
+          className={styles.confirm}
+          role="group"
+          aria-labelledby={questionId}
+          onKeyDown={handleConfirmKeyDown}
+        >
+          <p id={questionId}>Delete this passkey? You will no longer be able to sign in with it.</p>
           <FormMessage message={removeRequest.formError} />
-          <div className={styles.actions}>
+          <div ref={confirmButtonsRef} className={styles.buttons}>
             <Button
               isLoading={removeRequest.isSubmitting}
               onClick={() => void removeRequest.submit(undefined)}
             >
               Delete
             </Button>
-            <Button variant="secondary" onClick={() => setMode(MODE.View)}>
+            <Button
+              variant="secondary"
+              disabled={removeRequest.isSubmitting}
+              onClick={closeConfirm}
+            >
               Cancel
             </Button>
           </div>
         </div>
-      ) : (
-        <div className={styles.actions}>
-          <Button
-            variant="secondary"
-            ariaLabel={`Rename ${name}`}
-            onClick={() => setMode(MODE.Rename)}
-          >
-            Rename
-          </Button>
-          <Button
-            variant="secondary"
-            ariaLabel={`Delete ${name}`}
-            onClick={() => setMode(MODE.ConfirmDelete)}
-          >
-            Delete
-          </Button>
-        </div>
-      )}
+      </Expander>
+      <p className={styles.meta}>
+        Added {dateFormat.format(new Date(passkey.createdAt))}
+        {passkey.backedUp && ' · Synced across your devices'}
+      </p>
     </li>
   );
 }

@@ -13,6 +13,8 @@ $color-secondary: var(--secondary);
 $color-on-secondary: var(--on-secondary);
 $color-danger: var(--danger);
 $color-logo: var(--logo);
+// Fainter than any text, so a scrollbar never draws the eye.
+$color-scrollbar-thumb: color-mix(in srgb, var(--text-muted) 35%, transparent);
 
 $radius: 12px;
 $space-1: 4px;
