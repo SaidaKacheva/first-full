@@ -1,0 +1,3 @@
+# Check out text files with LF on every OS, whatever core.autocrlf says: Prettier enforces
+# `endOfLine: lf`, so CRLF working copies on Windows fail `yarn format:check`.
+* text=auto eol=lf
