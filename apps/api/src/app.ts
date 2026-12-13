@@ -5,6 +5,8 @@ import { pinoHttp } from 'pino-http';
 
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import type { GetSessionUser } from './modules/auth/session.js';
+import { createCoursesRouter } from './modules/courses/courses.router.js';
+import type { CoursesService } from './modules/courses/courses.service.js';
 import { createProfileRouter } from './modules/profile/profile.router.js';
 import type { ProfileService } from './modules/profile/profile.service.js';
 import { createTodosRouter } from './modules/todos/todos.router.js';
@@ -17,6 +19,7 @@ export interface AppDependencies {
   authHandler: RequestHandler;
   getSessionUser: GetSessionUser;
   profileService: ProfileService;
+  coursesService: CoursesService;
 }
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
@@ -26,6 +29,7 @@ export function createApp({
   authHandler,
   getSessionUser,
   profileService,
+  coursesService,
 }: AppDependencies): Express {
   const app = express();
 
@@ -44,6 +48,7 @@ export function createApp({
   });
   app.use('/api/todos', createTodosRouter(todosService));
   app.use('/api/profile', createProfileRouter(profileService, getSessionUser));
+  app.use('/api/courses', createCoursesRouter(coursesService, getSessionUser));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

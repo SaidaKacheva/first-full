@@ -7,6 +7,8 @@ import { createLogger } from './logger.js';
 import { createSmtpMailer } from './mail/mailer.js';
 import { createAuth } from './modules/auth/auth.js';
 import { createGetSessionUser } from './modules/auth/session.js';
+import { createPrismaCoursesRepository } from './modules/courses/courses.repository.js';
+import { createCoursesService } from './modules/courses/courses.service.js';
 import { createPrismaProfileRepository } from './modules/profile/profile.repository.js';
 import { createProfileService } from './modules/profile/profile.service.js';
 import { createPrismaTodosRepository } from './modules/todos/todos.repository.js';
@@ -24,6 +26,7 @@ const app = createApp({
   authHandler: toNodeHandler(auth),
   getSessionUser: createGetSessionUser(auth),
   profileService: createProfileService(createPrismaProfileRepository(prisma)),
+  coursesService: createCoursesService(createPrismaCoursesRepository(prisma)),
 });
 
 const server = app.listen(env.API_PORT, () => {
