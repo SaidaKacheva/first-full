@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useId, type ChangeEvent } from 'react';
+import { useId, type ChangeEvent, type ReactNode, type Ref } from 'react';
 
 import styles from './TextArea.module.scss';
 
@@ -9,10 +9,15 @@ interface TextAreaProps {
   value: string;
   onChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
   onBlur?: () => void;
+  /** The element itself, e.g. to read or set the selection. */
+  ref?: Ref<HTMLTextAreaElement>;
+  autoComplete?: 'off';
   maxLength?: number;
   /** Visible height in lines; the user can make it taller. */
   rows?: number;
   required?: boolean;
+  /** Controls on the label's line, e.g. formatting buttons. */
+  toolbar?: ReactNode;
   /** Help text under the field. */
   hint?: string;
   error?: string | undefined;
@@ -25,9 +30,12 @@ export function TextArea({
   value,
   onChange,
   onBlur,
+  ref,
+  autoComplete,
   maxLength,
   rows = 4,
   required = false,
+  toolbar,
   hint,
   error,
 }: TextAreaProps) {
@@ -38,16 +46,21 @@ export function TextArea({
 
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
-        {label}
-      </label>
+      <div className={styles.header}>
+        <label className={styles.label} htmlFor={id}>
+          {label}
+        </label>
+        {toolbar}
+      </div>
       <textarea
+        ref={ref}
         id={id}
         className={clsx(styles.textarea, error && styles.textareaInvalid)}
         name={name}
         value={value}
         onChange={onChange}
         onBlur={onBlur}
+        autoComplete={autoComplete}
         maxLength={maxLength}
         rows={rows}
         required={required}

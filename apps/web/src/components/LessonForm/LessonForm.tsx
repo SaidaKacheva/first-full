@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  articleSchema,
   defaultLessonTitle,
   LESSON_DESCRIPTION_MAX_LENGTH,
   LESSON_TITLE_MAX_LENGTH,
@@ -8,12 +9,14 @@ import {
   lessonDescriptionTextSchema,
   lessonTitleTextSchema,
   lessonTopicTextSchema,
+  type Article,
   type Lesson,
   type UpdateLessonDto,
 } from '@strainer/shared';
 import { useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 
+import { ArticleEditor } from '@/components/ArticleEditor/ArticleEditor';
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { FORM_MESSAGE_TONE, FormMessage } from '@/components/FormMessage/FormMessage';
@@ -33,7 +36,7 @@ interface LessonFormValues {
 
 interface LessonFormProps {
   lesson: Lesson;
-  /** Saves the fields and resolves to the lesson as the server stored it. */
+  /** Saves the fields and the article; resolves to the lesson as the server stored it. */
   onSubmit: (data: UpdateLessonDto) => Promise<Lesson>;
 }
 
@@ -57,7 +60,11 @@ function isSameValues(a: LessonFormValues, b: LessonFormValues): boolean {
   return a.title === b.title && a.topic === b.topic && a.description === b.description;
 }
 
-/** A lesson's title, topic and description, saved with Save. */
+function isSameArticle(a: Article, b: Article): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** A lesson's title, topic, description and article, saved together with one Save. */
 export function LessonForm({ lesson, onSubmit }: LessonFormProps) {
   const { values, setValues, fieldProps, validate } = useSchemaForm(
     lessonFormSchema,
@@ -65,22 +72,34 @@ export function LessonForm({ lesson, onSubmit }: LessonFormProps) {
   );
   // What the server has: unsaved changes are measured against it, and it moves on each save.
   const [savedValues, setSavedValues] = useState(() => toValues(lesson));
+  const [article, setArticle] = useState(lesson.article);
+  const [savedArticle, setSavedArticle] = useState(lesson.article);
+  const [articleValidationCount, setArticleValidationCount] = useState(0);
   const [isJustSaved, setIsJustSaved] = useState(false);
   const { isSubmitting, formError, submit } = useFormSubmit(async (data: UpdateLessonDto) => {
     // The server may store something else than was typed: a blank title becomes "Lesson N".
-    const saved = toValues(await onSubmit(data));
+    const lessonSaved = await onSubmit(data);
+    const saved = toValues(lessonSaved);
     setValues(saved);
     setSavedValues(saved);
+    setArticle(lessonSaved.article);
+    setSavedArticle(lessonSaved.article);
+    setArticleValidationCount(0);
     setIsJustSaved(true);
   });
 
-  const isDirty = !isSameValues(values, savedValues);
+  const isDirty = !isSameValues(values, savedValues) || !isSameArticle(article, savedArticle);
   const { isLeaveDialogOpen, confirmLeave, cancelLeave } = useUnsavedChangesGuard(isDirty);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = validate();
-    if (data) await submit(data);
+    const articleResult = articleSchema.safeParse(article);
+    if (!articleResult.success) {
+      setArticleValidationCount((count) => count + 1);
+      return;
+    }
+    if (data) await submit({ ...data, article: articleResult.data });
   }
 
   const statusMessage = isJustSaved && !isDirty ? 'Lesson saved.' : undefined;
@@ -109,12 +128,18 @@ export function LessonForm({ lesson, onSubmit }: LessonFormProps) {
           maxLength={LESSON_DESCRIPTION_MAX_LENGTH}
           {...fieldProps('description')}
         />
-        {formError ? (
-          <FormMessage message={formError} />
-        ) : (
-          <FormMessage message={statusMessage} tone={FORM_MESSAGE_TONE.Success} />
-        )}
-        <div className={styles.actions}>
+        <ArticleEditor
+          article={article}
+          onChange={setArticle}
+          validationCount={articleValidationCount}
+        />
+        {/* Stays in view on a long lesson, so Save is always one tap away. */}
+        <div className={styles.saveBar}>
+          {formError ? (
+            <FormMessage message={formError} />
+          ) : (
+            <FormMessage message={statusMessage} tone={FORM_MESSAGE_TONE.Success} />
+          )}
           <Button type="submit" isLoading={isSubmitting}>
             Save
           </Button>

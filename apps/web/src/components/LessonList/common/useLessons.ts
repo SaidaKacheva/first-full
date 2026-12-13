@@ -1,6 +1,6 @@
 'use client';
 
-import type { Lesson } from '@strainer/shared';
+import type { Lesson, LessonSummary } from '@strainer/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { moveItem } from '@/components/SortableList/common/helpers';
@@ -9,13 +9,13 @@ import { lessonsApi } from '@/lib/api/lessons';
 import { LOAD_STATUS, type LoadStatus } from '@/lib/api/loadStatus';
 
 // Matches the server, which keeps positions 1..n without gaps.
-function renumber(lessons: Lesson[]): Lesson[] {
+function renumber(lessons: LessonSummary[]): LessonSummary[] {
   return lessons.map((lesson, index) => ({ ...lesson, position: index + 1 }));
 }
 
 /** A course's lessons: loading, adding, reordering (saved at once) and deleting. */
 export function useLessons(courseId: string) {
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [lessons, setLessons] = useState<LessonSummary[]>([]);
   const [status, setStatus] = useState<LoadStatus>(LOAD_STATUS.Loading);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
