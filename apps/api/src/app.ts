@@ -14,12 +14,9 @@ import {
 import type { LessonsService } from './modules/lessons/lessons.service.js';
 import { createProfileRouter } from './modules/profile/profile.router.js';
 import type { ProfileService } from './modules/profile/profile.service.js';
-import { createTodosRouter } from './modules/todos/todos.router.js';
-import type { TodosService } from './modules/todos/todos.service.js';
 
 export interface AppDependencies {
   logger: Logger;
-  todosService: TodosService;
   /** Better Auth's Node handler (`toNodeHandler(auth)`); it parses request bodies itself. */
   authHandler: RequestHandler;
   getSessionUser: GetSessionUser;
@@ -31,7 +28,6 @@ export interface AppDependencies {
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
 export function createApp({
   logger,
-  todosService,
   authHandler,
   getSessionUser,
   profileService,
@@ -53,7 +49,6 @@ export function createApp({
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  app.use('/api/todos', createTodosRouter(todosService));
   app.use('/api/profile', createProfileRouter(profileService, getSessionUser));
   // Before /api/courses: otherwise nested lesson requests would first pass through the course
   // router's own requireAuth and look up the session twice.

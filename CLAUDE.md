@@ -91,8 +91,8 @@ New behavior ships with tests; bug fixes start with a failing test that reproduc
 
 - Layering: **router** (HTTP: parse input with zod, pick status code) -> **service** (business rules,
   throws `HttpError`) -> **repository** (Prisma only). Routers never touch Prisma; services never touch `req`/`res`.
-- Services and the app receive dependencies as arguments (`createTodosService(repository)`,
-  `createApp({ logger, todosService })`) so they can be tested without a database.
+- Services and the app receive dependencies as arguments (`createCoursesService(repository)`,
+  `createApp({ logger, coursesService })`) so they can be tested without a database.
 - Validate every input (`body`, `params`, `query`) with the shared zod schemas. Express 5 forwards
   async errors, so handlers do not need try/catch; `errorHandler` maps errors to responses.
 - Never leak internal errors: unexpected errors return a generic 500 and are logged with pino.
