@@ -8,6 +8,8 @@ import { createAuth } from '../../../src/modules/auth/auth.js';
 import { createGetSessionUser } from '../../../src/modules/auth/session.js';
 import { createPrismaCoursesRepository } from '../../../src/modules/courses/courses.repository.js';
 import { createCoursesService } from '../../../src/modules/courses/courses.service.js';
+import { createPrismaExercisesRepository } from '../../../src/modules/exercises/exercises.repository.js';
+import { createExercisesService } from '../../../src/modules/exercises/exercises.service.js';
 import { createPrismaLessonsRepository } from '../../../src/modules/lessons/lessons.repository.js';
 import { createLessonsService } from '../../../src/modules/lessons/lessons.service.js';
 import { createPrismaProfileRepository } from '../../../src/modules/profile/profile.repository.js';
@@ -58,6 +60,7 @@ export function createTestApp({
     profileService: createProfileService(createPrismaProfileRepository(prisma)),
     coursesService: createCoursesService(createPrismaCoursesRepository(prisma)),
     lessonsService: createLessonsService(createPrismaLessonsRepository(prisma)),
+    exercisesService: createExercisesService(createPrismaExercisesRepository(prisma)),
   });
 
   return { app, prisma, mailer, auth };
