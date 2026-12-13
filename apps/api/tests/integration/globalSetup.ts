@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 
 /** Applies migrations to the test database once before the integration suite. */
 export default function setup(): void {
@@ -10,7 +10,8 @@ export default function setup(): void {
     );
   }
 
-  execFileSync('yarn', ['prisma', 'migrate', 'deploy'], {
+  // Runs through the shell: on Windows `yarn` is a .cmd shim that cannot be spawned directly.
+  execSync('yarn prisma migrate deploy', {
     env: { ...process.env, DATABASE_URL: testDatabaseUrl },
     stdio: 'inherit',
   });

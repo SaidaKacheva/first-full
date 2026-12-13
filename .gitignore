@@ -34,3 +34,6 @@ blob-report/
 
 # AI agent artifacts (plans, notes)
 .ai/
+
+# Claude Code local settings and worktrees
+.claude/
