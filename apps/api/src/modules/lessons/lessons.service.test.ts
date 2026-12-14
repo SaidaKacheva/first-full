@@ -23,6 +23,7 @@ const summaryRecord: LessonSummaryRecord = {
   title: 'Lesson 1',
   topic: 'Greetings',
   description: null,
+  checkMode: 'each_exercise',
   createdAt: new Date('2026-01-01T10:00:00.000Z'),
   updatedAt: new Date('2026-01-02T10:00:00.000Z'),
 };
@@ -36,6 +37,7 @@ const summaryDto = {
   title: 'Lesson 1',
   topic: 'Greetings',
   description: null,
+  checkMode: 'each_exercise',
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-02T10:00:00.000Z',
 };
@@ -168,6 +170,18 @@ describe('LessonsService', () => {
     await expect(service.reorder(USER_ID, COURSE_ID, [LESSON_ID])).rejects.toMatchObject({
       status: 404,
     });
+  });
+
+  it('turns an unknown stored check mode into a plain error, not a validation error', async () => {
+    repository.listForOwner.mockResolvedValue([{ ...summaryRecord, checkMode: 'sometimes' }]);
+
+    const error: unknown = await service
+      .list(USER_ID, COURSE_ID)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(ZodError);
+    expect(error).not.toBeInstanceOf(HttpError);
   });
 
   it('throws 400 when the ids are not exactly the lessons of the course', async () => {

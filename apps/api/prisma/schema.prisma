@@ -34,6 +34,8 @@ model Lesson {
   title       String   @db.VarChar(200)
   topic       String?  @db.VarChar(200)
   description String?  @db.VarChar(2000)
+  // One of CHECK_MODE from @strainer/shared: how learners check the lesson's exercises.
+  checkMode   String   @default("each_exercise") @map("check_mode") @db.VarChar(32)
   // Block article, validated with articleSchema from @strainer/shared on write and on read.
   article     Json     @default("{\"version\":1,\"blocks\":[]}")
   exercises   Exercise[]

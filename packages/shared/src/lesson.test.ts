@@ -62,6 +62,11 @@ describe('updateLessonSchema', () => {
     expect(updateLessonSchema.safeParse({}).success).toBe(false);
   });
 
+  it('accepts a known check mode only', () => {
+    expect(updateLessonSchema.parse({ checkMode: 'at_end' })).toEqual({ checkMode: 'at_end' });
+    expect(updateLessonSchema.safeParse({ checkMode: 'never' }).success).toBe(false);
+  });
+
   it('accepts an article on its own', () => {
     const article = { version: 1, blocks: [] };
 

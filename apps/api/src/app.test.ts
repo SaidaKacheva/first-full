@@ -1,5 +1,6 @@
 import {
   COURSE_STRUCTURE,
+  CHECK_MODE,
   ERROR_CODE,
   USER_ROLE,
   type Course,
@@ -67,6 +68,7 @@ const lesson: Lesson = {
   title: 'Lesson 1',
   topic: null,
   description: null,
+  checkMode: CHECK_MODE.EachExercise,
   article: { version: 1, blocks: [] },
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
@@ -463,6 +465,22 @@ describe('app', () => {
       expect(response.status).toBe(200);
       expect(response.body).toEqual(lesson);
       expect(lessonsService.getById).toHaveBeenCalledWith(ID, LESSON_ID);
+    });
+
+    it('PATCH passes a known check mode and rejects others with 400', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      lessonsService.update.mockResolvedValue({ ...lesson, checkMode: CHECK_MODE.AtEnd });
+
+      const saved = await request(app)
+        .patch(`/api/lessons/${LESSON_ID}`)
+        .send({ checkMode: 'at_end' });
+      const rejected = await request(app)
+        .patch(`/api/lessons/${LESSON_ID}`)
+        .send({ checkMode: 'never' });
+
+      expect(saved.status).toBe(200);
+      expect(lessonsService.update).toHaveBeenCalledWith(ID, LESSON_ID, { checkMode: 'at_end' });
+      expect(rejected.status).toBe(400);
     });
 
     it('PATCH turns a blank title into a request for the default title', async () => {
