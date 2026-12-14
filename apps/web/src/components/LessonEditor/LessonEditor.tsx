@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { ExerciseList } from '@/components/ExerciseList/ExerciseList';
 import { LessonForm } from '@/components/LessonForm/LessonForm';
 import { PageCard } from '@/components/PageCard/PageCard';
 import { getAuthErrorMessage } from '@/lib/api/auth';
@@ -20,10 +21,11 @@ interface LessonEditorProps {
   lessonId: string;
 }
 
-/** A lesson's page: its fields, saved with Save, and deleting it. */
+/** A lesson's page: its fields, saved with Save, its exercises, and deleting it. */
 export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
   const router = useRouter();
   const { lesson, status, error, reload, save, remove } = useLesson(courseId, lessonId);
+  const [isFormDirty, setIsFormDirty] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -51,7 +53,8 @@ export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
   if (status === LOAD_STATUS.Ready && lesson) {
     return (
       <PageCard title={lesson.title} backLink={backLink}>
-        <LessonForm lesson={lesson} onSubmit={save} />
+        <LessonForm lesson={lesson} onSubmit={save} onDirtyChange={setIsFormDirty} />
+        <ExerciseList courseId={courseId} lessonId={lessonId} hasUnsavedChanges={isFormDirty} />
         <div className={styles.danger}>
           <Button
             variant="danger"
