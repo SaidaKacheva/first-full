@@ -175,6 +175,22 @@ describe('lessons (integration)', () => {
     expect(reordered.body[0]).not.toHaveProperty('article');
   });
 
+  it('checks each exercise by default and saves another check mode', async () => {
+    const alice = await signUp('Alice', 'alice@example.com');
+    const course = await createCourse(alice);
+    const lesson = await createLesson(alice, course.id);
+    expect(lesson.checkMode).toBe('each_exercise');
+
+    const updated = await alice
+      .patch(`/api/lessons/${lesson.id}`)
+      .send({ checkMode: 'at_end' })
+      .expect(200);
+    expect(updated.body).toMatchObject({ checkMode: 'at_end' });
+    expect((await listLessons(alice, course.id))[0]?.checkMode).toBe('at_end');
+
+    await alice.patch(`/api/lessons/${lesson.id}`).send({ checkMode: 'sometimes' }).expect(400);
+  });
+
   it('updates a lesson and restores the default title for a blank one', async () => {
     const alice = await signUp('Alice', 'alice@example.com');
     const course = await createCourse(alice);

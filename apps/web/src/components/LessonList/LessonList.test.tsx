@@ -34,6 +34,7 @@ function lesson(position: number, title: string, topic: string | null = null): L
     title,
     topic,
     description: null,
+    checkMode: 'each_exercise',
     article: { version: 1, blocks: [] },
     createdAt: '2026-01-01T10:00:00.000Z',
     updatedAt: '2026-01-01T10:00:00.000Z',

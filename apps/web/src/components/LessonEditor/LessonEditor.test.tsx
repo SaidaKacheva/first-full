@@ -44,6 +44,7 @@ const lesson: Lesson = {
   title: 'Greetings',
   topic: null,
   description: null,
+  checkMode: 'each_exercise',
   article: { version: 1, blocks: [] },
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
@@ -60,6 +61,10 @@ describe('LessonEditor', () => {
     render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
 
     expect(await screen.findByRole('heading', { name: 'Practice' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Preview' })).toHaveAttribute(
+      'href',
+      `/courses/${COURSE_ID}/lessons/${lesson.id}/preview`,
+    );
     expect(await screen.findByText('No exercises yet.')).toBeInTheDocument();
     expect(vi.mocked(exercisesApi).list).toHaveBeenCalledWith(lesson.id);
   });

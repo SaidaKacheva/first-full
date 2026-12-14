@@ -2,6 +2,7 @@
 
 import {
   articleSchema,
+  CHECK_MODE,
   defaultLessonTitle,
   LESSON_DESCRIPTION_MAX_LENGTH,
   LESSON_TITLE_MAX_LENGTH,
@@ -10,6 +11,7 @@ import {
   lessonTitleTextSchema,
   lessonTopicTextSchema,
   type Article,
+  type CheckMode,
   type Lesson,
   type UpdateLessonDto,
 } from '@strainer/shared';
@@ -20,6 +22,7 @@ import { ArticleEditor } from '@/components/ArticleEditor/ArticleEditor';
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { FORM_MESSAGE_TONE, FormMessage } from '@/components/FormMessage/FormMessage';
+import { SelectField } from '@/components/SelectField/SelectField';
 import { TextArea } from '@/components/TextArea/TextArea';
 import { TextField } from '@/components/TextField/TextField';
 import { useFormSubmit } from '@/lib/forms/useFormSubmit';
@@ -50,6 +53,11 @@ const lessonFormSchema = z.object({
   description: lessonDescriptionTextSchema,
 });
 
+const CHECK_MODE_OPTIONS = [
+  { value: CHECK_MODE.EachExercise, label: 'Check each exercise' },
+  { value: CHECK_MODE.AtEnd, label: 'Check all at the end' },
+] as const;
+
 function toValues(lesson: Lesson): LessonFormValues {
   return {
     title: lesson.title,
@@ -74,6 +82,8 @@ export function LessonForm({ lesson, onSubmit, onDirtyChange }: LessonFormProps)
   );
   // What the server has: unsaved changes are measured against it, and it moves on each save.
   const [savedValues, setSavedValues] = useState(() => toValues(lesson));
+  const [checkMode, setCheckMode] = useState<CheckMode>(lesson.checkMode);
+  const [savedCheckMode, setSavedCheckMode] = useState<CheckMode>(lesson.checkMode);
   const [article, setArticle] = useState(lesson.article);
   const [savedArticle, setSavedArticle] = useState(lesson.article);
   const [articleValidationCount, setArticleValidationCount] = useState(0);
@@ -84,13 +94,18 @@ export function LessonForm({ lesson, onSubmit, onDirtyChange }: LessonFormProps)
     const saved = toValues(lessonSaved);
     setValues(saved);
     setSavedValues(saved);
+    setCheckMode(lessonSaved.checkMode);
+    setSavedCheckMode(lessonSaved.checkMode);
     setArticle(lessonSaved.article);
     setSavedArticle(lessonSaved.article);
     setArticleValidationCount(0);
     setIsJustSaved(true);
   });
 
-  const isDirty = !isSameValues(values, savedValues) || !isSameArticle(article, savedArticle);
+  const isDirty =
+    !isSameValues(values, savedValues) ||
+    checkMode !== savedCheckMode ||
+    !isSameArticle(article, savedArticle);
   const { isLeaveDialogOpen, confirmLeave, cancelLeave } = useUnsavedChangesGuard(isDirty);
 
   useEffect(() => {
@@ -105,7 +120,7 @@ export function LessonForm({ lesson, onSubmit, onDirtyChange }: LessonFormProps)
       setArticleValidationCount((count) => count + 1);
       return;
     }
-    if (data) await submit({ ...data, article: articleResult.data });
+    if (data) await submit({ ...data, checkMode, article: articleResult.data });
   }
 
   const statusMessage = isJustSaved && !isDirty ? 'Lesson saved.' : undefined;
@@ -133,6 +148,13 @@ export function LessonForm({ lesson, onSubmit, onDirtyChange }: LessonFormProps)
           hint="Optional"
           maxLength={LESSON_DESCRIPTION_MAX_LENGTH}
           {...fieldProps('description')}
+        />
+        <SelectField
+          label="Answer checking"
+          name="checkMode"
+          value={checkMode}
+          options={CHECK_MODE_OPTIONS}
+          onChange={setCheckMode}
         />
         <ArticleEditor
           article={article}

@@ -9,6 +9,8 @@ export interface LessonRecord {
   title: string;
   topic: string | null;
   description: string | null;
+  /** Stored text; the service checks it against checkModeSchema. */
+  checkMode: string;
   /** Stored JSON; the service checks it against articleSchema before it leaves the API. */
   article: unknown;
   createdAt: Date;

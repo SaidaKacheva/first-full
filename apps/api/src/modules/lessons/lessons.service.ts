@@ -1,6 +1,7 @@
 import {
   ERROR_CODE,
   articleSchema,
+  checkModeSchema,
   type CreateLessonDto,
   type Lesson,
   type LessonSummary,
@@ -22,6 +23,13 @@ export interface LessonsService {
 }
 
 export function toLessonSummaryDto(record: LessonSummaryRecord): LessonSummary {
+  // Like a broken article: a value the code does not know is a bug, not a bad request.
+  const checkMode = checkModeSchema.safeParse(record.checkMode);
+  if (!checkMode.success) {
+    throw new Error(`Lesson ${record.id} has an invalid stored check mode`, {
+      cause: checkMode.error,
+    });
+  }
   return {
     id: record.id,
     courseId: record.courseId,
@@ -29,6 +37,7 @@ export function toLessonSummaryDto(record: LessonSummaryRecord): LessonSummary {
     title: record.title,
     topic: record.topic,
     description: record.description,
+    checkMode: checkMode.data,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

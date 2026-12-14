@@ -17,6 +17,7 @@ const lesson: Lesson = {
   title: 'Greetings',
   topic: null,
   description: null,
+  checkMode: 'each_exercise',
   article: { version: 1, blocks: [] },
   createdAt: '2026-01-01T10:00:00.000Z',
   updatedAt: '2026-01-01T10:00:00.000Z',
@@ -38,6 +39,22 @@ describe('LessonForm', () => {
     expect(title).toHaveAttribute('autocomplete', 'off');
   });
 
+  it('saves the chosen way of checking answers', async () => {
+    const user = userEvent.setup();
+    onSubmit.mockResolvedValue({ ...lesson, checkMode: 'at_end' });
+    render(<LessonForm lesson={lesson} onSubmit={onSubmit} />);
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Answer checking' }),
+      'Check all at the end',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ checkMode: 'at_end' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Lesson saved.');
+    expect(screen.getByRole('combobox', { name: 'Answer checking' })).toHaveValue('at_end');
+  });
+
   it('sends the trimmed fields and shows what the server saved', async () => {
     const user = userEvent.setup();
     onSubmit.mockResolvedValue({ ...lesson, title: 'Lesson 2', topic: 'Hello' });
@@ -51,6 +68,7 @@ describe('LessonForm', () => {
       title: '',
       topic: 'Hello',
       description: '',
+      checkMode: 'each_exercise',
       article: { version: 1, blocks: [] },
     });
     expect(await screen.findByRole('status')).toHaveTextContent('Lesson saved.');

@@ -9,6 +9,26 @@
   border-top: 1px solid $color-border;
 }
 
+// A link that looks like a secondary button: it navigates, so it stays an <a>.
+.previewLink {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: $space-2;
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border-radius: $radius;
+  background: $color-secondary;
+  color: $color-on-secondary;
+  font-weight: 600;
+  text-decoration: none;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
 .muted {
   color: $color-text-muted;
 }

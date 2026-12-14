@@ -1,0 +1,61 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/mixins' as *;
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.instructions {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+// Tall fields sit inside the text, so the lines need room around them.
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 3;
+  white-space: pre-wrap;
+}
+
+.gapWrap {
+  display: inline-block;
+  margin: 0 2px;
+  line-height: normal;
+  vertical-align: middle;
+}
+
+.gap {
+  max-width: 100%;
+  min-height: $tap-target-min;
+  padding: 0 $space-2;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  // iOS zooms into inputs under 16px.
+  font-size: 16px;
+  outline: none;
+
+  &:focus-visible {
+    border-color: $color-primary;
+  }
+}
+
+// The result colour stays on a focused field too, or a wrong answer would look right while typing.
+.gapRight,
+.gapRight:focus-visible {
+  border: 2px solid $color-primary;
+}
+
+.gapWrong,
+.gapWrong:focus-visible {
+  border: 2px solid $color-danger;
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}

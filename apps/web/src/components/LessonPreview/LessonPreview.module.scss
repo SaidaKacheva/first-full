@@ -1,0 +1,38 @@
+@use '../../styles/variables' as *;
+
+.intro {
+  margin-bottom: $space-4;
+}
+
+.topic {
+  margin: 0;
+  color: $color-primary;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: $space-1 0 0;
+  color: $color-text-muted;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.errorState {
+  color: $color-danger;
+}
+
+.retryButton {
+  min-height: $tap-target-min;
+  padding: 0 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  cursor: pointer;
+}

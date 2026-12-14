@@ -1,0 +1,37 @@
+@use '../../../../styles/variables' as *;
+
+.section {
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $color-border;
+}
+
+.title {
+  margin: 0 0 $space-3;
+  font-size: 20px;
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.exercises {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-4;
+}
+
+.score {
+  margin: 0;
+  font-weight: 600;
+}

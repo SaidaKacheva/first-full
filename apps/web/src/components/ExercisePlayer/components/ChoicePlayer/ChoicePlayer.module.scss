@@ -1,0 +1,58 @@
+@use '../../../../styles/variables' as *;
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.question {
+  padding: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.hint {
+  margin: $space-1 0 0;
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-2;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: $tap-target-min;
+  padding: $space-1 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: $color-primary;
+  }
+
+  &:has(input:disabled) {
+    cursor: default;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: $color-primary;
+  }
+}
+
+.optionText {
+  overflow-wrap: anywhere;
+}
