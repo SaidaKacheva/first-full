@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -52,7 +52,20 @@ export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
 
   if (status === LOAD_STATUS.Ready && lesson) {
     return (
-      <PageCard title={lesson.title} backLink={backLink}>
+      <PageCard
+        title={lesson.title}
+        backLink={backLink}
+        actions={
+          // Shows the saved lesson; leaving with unsaved changes asks first, like any other link.
+          <Link
+            className={styles.previewLink}
+            href={`/courses/${courseId}/lessons/${lessonId}/preview`}
+          >
+            <Eye size={18} aria-hidden="true" />
+            Preview
+          </Link>
+        }
+      >
         <LessonForm lesson={lesson} onSubmit={save} onDirtyChange={setIsFormDirty} />
         <ExerciseList courseId={courseId} lessonId={lessonId} hasUnsavedChanges={isFormDirty} />
         <div className={styles.danger}>

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { exercisesApi } from '@/lib/api/exercises';
+import { lessonsApi } from '@/lib/api/lessons';
 
 import { ExerciseEditor } from './ExerciseEditor';
 
@@ -16,6 +17,17 @@ vi.mock('@/lib/api/exercises', () => ({
     list: vi.fn(),
     create: vi.fn(),
     reorder: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
+
+vi.mock('@/lib/api/lessons', () => ({
+  lessonsApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    reorder: vi.fn(),
+    get: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
   },
@@ -44,6 +56,18 @@ function renderEditor(exerciseId = exercise.id) {
 describe('ExerciseEditor', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(lessonsApi).get.mockResolvedValue({
+      id: LESSON_ID,
+      courseId: COURSE_ID,
+      position: 1,
+      title: 'Lesson 1',
+      topic: null,
+      description: null,
+      checkMode: 'each_exercise',
+      article: { version: 1, blocks: [] },
+      createdAt: '2026-01-01T10:00:00.000Z',
+      updatedAt: '2026-01-01T10:00:00.000Z',
+    });
   });
 
   it('shows the exercise and saves its content', async () => {
@@ -87,6 +111,21 @@ describe('ExerciseEditor', () => {
   it('says the exercise is not found when it is not in the lesson', async () => {
     api.list.mockResolvedValue([exercise]);
     renderEditor('00000000-0000-4000-8000-000000000009');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Exercise not found' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says the exercise is not found under another course', async () => {
+    api.list.mockResolvedValue([exercise]);
+    render(
+      <ExerciseEditor
+        courseId="00000000-0000-4000-8000-0000000000aa"
+        lessonId={LESSON_ID}
+        exerciseId={exercise.id}
+      />,
+    );
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Exercise not found' }),

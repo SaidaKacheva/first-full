@@ -25,7 +25,11 @@ interface ExerciseEditorProps {
 /** An exercise's page: its content, saved with Save, and deleting it. */
 export function ExerciseEditor({ courseId, lessonId, exerciseId }: ExerciseEditorProps) {
   const router = useRouter();
-  const { exercise, status, error, reload, save, remove } = useExercise(lessonId, exerciseId);
+  const { exercise, status, error, reload, save, remove } = useExercise(
+    courseId,
+    lessonId,
+    exerciseId,
+  );
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
