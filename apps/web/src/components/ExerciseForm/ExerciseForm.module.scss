@@ -1,0 +1,24 @@
+@use '../../styles/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  // The reserved error line under each field already separates the fields.
+  gap: $space-1;
+}
+
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-3;
+  // Above the home indicator; the side insets are already in the page padding.
+  padding: $space-3 0 calc(#{$space-3} + env(safe-area-inset-bottom));
+  border-top: 1px solid $color-border;
+  background: $color-surface;
+}

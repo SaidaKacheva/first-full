@@ -1,0 +1,81 @@
+@use '../../../../styles/variables' as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.answers {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.hint {
+  margin: $space-1 0 $space-2;
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The delete button lines up with the input, below the field's label.
+.answer {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-1;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+.error {
+  margin: 0;
+  color: $color-danger;
+  font-size: 14px;
+}
+
+.addBar {
+  display: flex;
+  margin-top: $space-2;
+}
+
+// Icon-only button: just the icon, with a full tap target.
+.deleteButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  margin-top: 28px;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover:not(:disabled) {
+    color: $color-danger;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}

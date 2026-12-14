@@ -13,7 +13,7 @@ import {
   type Lesson,
   type UpdateLessonDto,
 } from '@strainer/shared';
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 
 import { ArticleEditor } from '@/components/ArticleEditor/ArticleEditor';
@@ -38,6 +38,8 @@ interface LessonFormProps {
   lesson: Lesson;
   /** Saves the fields and the article; resolves to the lesson as the server stored it. */
   onSubmit: (data: UpdateLessonDto) => Promise<Lesson>;
+  /** Called when the form gains or loses unsaved changes. */
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 // The form always holds strings; the API turns blank ones into null (a blank title into the
@@ -65,7 +67,7 @@ function isSameArticle(a: Article, b: Article): boolean {
 }
 
 /** A lesson's title, topic, description and article, saved together with one Save. */
-export function LessonForm({ lesson, onSubmit }: LessonFormProps) {
+export function LessonForm({ lesson, onSubmit, onDirtyChange }: LessonFormProps) {
   const { values, setValues, fieldProps, validate } = useSchemaForm(
     lessonFormSchema,
     toValues(lesson),
@@ -90,6 +92,10 @@ export function LessonForm({ lesson, onSubmit }: LessonFormProps) {
 
   const isDirty = !isSameValues(values, savedValues) || !isSameArticle(article, savedArticle);
   const { isLeaveDialogOpen, confirmLeave, cancelLeave } = useUnsavedChangesGuard(isDirty);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();

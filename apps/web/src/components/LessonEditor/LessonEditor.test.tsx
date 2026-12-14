@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, NetworkError } from '@/lib/api/client';
+import { exercisesApi } from '@/lib/api/exercises';
 import { lessonsApi } from '@/lib/api/lessons';
 
 import { LessonEditor } from './LessonEditor';
@@ -17,6 +18,16 @@ vi.mock('@/lib/api/lessons', () => ({
     create: vi.fn(),
     reorder: vi.fn(),
     get: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
+
+vi.mock('@/lib/api/exercises', () => ({
+  exercisesApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    reorder: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
   },
@@ -41,6 +52,16 @@ const lesson: Lesson = {
 describe('LessonEditor', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(exercisesApi).list.mockResolvedValue([]);
+  });
+
+  it('shows the practice section of the lesson', async () => {
+    api.get.mockResolvedValue(lesson);
+    render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
+
+    expect(await screen.findByRole('heading', { name: 'Practice' })).toBeInTheDocument();
+    expect(await screen.findByText('No exercises yet.')).toBeInTheDocument();
+    expect(vi.mocked(exercisesApi).list).toHaveBeenCalledWith(lesson.id);
   });
 
   it('saves the lesson and shows the new title', async () => {

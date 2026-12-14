@@ -1,0 +1,82 @@
+@use '../../../../styles/variables' as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.hint {
+  margin: $space-1 0 $space-2;
+  color: $color-text-muted;
+  font-size: 14px;
+}
+
+.option {
+  padding: $space-1 0;
+}
+
+// The whole line is the tap target of the small native control.
+.correct {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: $tap-target-min;
+  cursor: pointer;
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: $color-primary;
+  }
+}
+
+.error {
+  margin: $space-2 0 0;
+  color: $color-danger;
+  font-size: 14px;
+}
+
+.addBar {
+  display: flex;
+  margin-top: $space-2;
+}
+
+// Icon-only button: just the icon, with a full tap target.
+.deleteButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover:not(:disabled) {
+    color: $color-danger;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
