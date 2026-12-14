@@ -1,0 +1,61 @@
+@use '../../../../styles/variables' as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+}
+
+// Text buttons: the names say more than icons for gap kinds.
+.toolbarButton {
+  min-height: $tap-target-min;
+  padding: 0 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text;
+  font-weight: 600;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+}
+
+.gaps {
+  padding: $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+}
+
+.gapsTitle {
+  margin: 0 0 $space-2;
+  font-size: 16px;
+}
+
+.gapList {
+  margin: 0;
+  padding-left: $space-6;
+  overflow-wrap: anywhere;
+
+  li + li {
+    margin-top: $space-1;
+  }
+}
+
+.gapMode {
+  color: $color-text-muted;
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
