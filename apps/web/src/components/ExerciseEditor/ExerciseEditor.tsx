@@ -7,7 +7,8 @@ import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
-import { ExerciseForm } from '@/components/ExerciseForm/ExerciseForm';
+import { AFTER_SAVE, ExerciseForm } from '@/components/ExerciseForm/ExerciseForm';
+import { ExerciseTypeDialog } from '@/components/ExerciseTypeDialog/ExerciseTypeDialog';
 import { PageCard } from '@/components/PageCard/PageCard';
 import { getAuthErrorMessage } from '@/lib/api/auth';
 import { LOAD_STATUS } from '@/lib/api/loadStatus';
@@ -22,7 +23,10 @@ interface ExerciseEditorProps {
   exerciseId: string;
 }
 
-/** An exercise's page: its content, saved with Save, and deleting it. */
+/**
+ * An exercise's page: its content, saved with Save (back to the practice) or "Save and create next"
+ * (asks for the next exercise's type), and deleting it.
+ */
 export function ExerciseEditor({ courseId, lessonId, exerciseId }: ExerciseEditorProps) {
   const router = useRouter();
   const { exercise, status, error, reload, save, remove } = useExercise(
@@ -33,12 +37,14 @@ export function ExerciseEditor({ courseId, lessonId, exerciseId }: ExerciseEdito
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isTypeDialogOpen, setIsTypeDialogOpen] = useState(false);
 
   const lessonHref = `/courses/${courseId}/lessons/${lessonId}`;
+  const practiceHref = `${lessonHref}/practice`;
   const backLink = (
-    <Link href={lessonHref}>
+    <Link href={practiceHref}>
       <ArrowLeft size={18} aria-hidden="true" />
-      Back to lesson
+      Back to practice
     </Link>
   );
 
@@ -47,7 +53,7 @@ export function ExerciseEditor({ courseId, lessonId, exerciseId }: ExerciseEdito
     setDeleteError(null);
     try {
       await remove();
-      router.push(lessonHref);
+      router.push(practiceHref);
     } catch (removeError) {
       setDeleteError(getAuthErrorMessage(removeError));
       setIsDeleting(false);
@@ -58,7 +64,21 @@ export function ExerciseEditor({ courseId, lessonId, exerciseId }: ExerciseEdito
     const title = `Exercise ${exercise.position}: ${EXERCISE_TYPE_LABEL[exercise.type]}`;
     return (
       <PageCard title={title} backLink={backLink}>
-        <ExerciseForm exercise={exercise} onSubmit={save} />
+        <ExerciseForm
+          exercise={exercise}
+          onSubmit={save}
+          onSaved={(afterSave) => {
+            if (afterSave === AFTER_SAVE.CreateNext) setIsTypeDialogOpen(true);
+            else router.push(practiceHref);
+          }}
+        />
+        <ExerciseTypeDialog
+          lessonId={lessonId}
+          isOpen={isTypeDialogOpen}
+          onCreated={(next) => router.push(`${lessonHref}/exercises/${next.id}`)}
+          // This exercise is saved, so giving up on the next one goes back to the list.
+          onCancel={() => router.push(practiceHref)}
+        />
         <div className={styles.danger}>
           <Button
             variant="danger"
