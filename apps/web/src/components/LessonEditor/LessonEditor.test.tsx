@@ -56,35 +56,92 @@ describe('LessonEditor', () => {
     vi.mocked(exercisesApi).list.mockResolvedValue([]);
   });
 
-  it('shows the practice section of the lesson', async () => {
-    api.get.mockResolvedValue(lesson);
+  const LESSON_HREF = `/courses/${COURSE_ID}/lessons/${lesson.id}`;
+
+  it('shows the saved details and offers to add an article and practice', async () => {
+    api.get.mockResolvedValue({ ...lesson, topic: 'Basics' });
     render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
 
-    expect(await screen.findByRole('heading', { name: 'Practice' })).toBeInTheDocument();
+    expect(await screen.findByText('Basics')).toBeInTheDocument();
+    // Description is empty.
+    expect(screen.getByText('Not set')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Preview' })).toHaveAttribute(
       'href',
-      `/courses/${COURSE_ID}/lessons/${lesson.id}/preview`,
+      `${LESSON_HREF}/preview`,
     );
-    expect(await screen.findByText('No exercises yet.')).toBeInTheDocument();
-    expect(vi.mocked(exercisesApi).list).toHaveBeenCalledWith(lesson.id);
+    expect(screen.getByRole('heading', { name: 'Article' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add article' })).toHaveAttribute(
+      'href',
+      `${LESSON_HREF}/article`,
+    );
+    expect(await screen.findByRole('link', { name: 'Add practice' })).toHaveAttribute(
+      'href',
+      `${LESSON_HREF}/practice`,
+    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('saves the lesson and shows the new title', async () => {
+  it('offers to edit an article and practice that already exist', async () => {
+    api.get.mockResolvedValue({
+      ...lesson,
+      article: {
+        version: 1,
+        blocks: [{ id: '00000000-0000-4000-8000-0000000000b1', type: 'paragraph', text: 'Hola' }],
+      },
+    });
+    vi.mocked(exercisesApi).list.mockResolvedValue([
+      {
+        id: '00000000-0000-4000-8000-0000000000e1',
+        lessonId: lesson.id,
+        position: 1,
+        type: 'text_answer',
+        payload: { question: 'Hello?', acceptedAnswers: ['Hola'] },
+        createdAt: '2026-01-01T10:00:00.000Z',
+        updatedAt: '2026-01-01T10:00:00.000Z',
+      },
+    ]);
+    render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
+
+    expect(await screen.findByRole('link', { name: 'Edit article' })).toBeInTheDocument();
+    expect(await screen.findByText('1 exercise')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit practice' })).toBeInTheDocument();
+  });
+
+  it('edits the details in place and shows the new title', async () => {
     const user = userEvent.setup();
     api.get.mockResolvedValue(lesson);
     api.update.mockResolvedValue({ ...lesson, title: 'Hello' });
     render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
 
-    const title = await screen.findByRole('textbox', { name: 'Title' });
+    await user.click(await screen.findByRole('button', { name: 'Edit lesson details' }));
+    const title = screen.getByRole('textbox', { name: 'Title' });
+    expect(title).toHaveFocus();
     await user.clear(title);
     await user.type(title, 'Hello');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Hello');
-    expect(screen.getByRole('link', { name: 'Back to course' })).toHaveAttribute(
-      'href',
-      `/courses/${COURSE_ID}`,
-    );
+    expect(api.update).toHaveBeenCalledWith(lesson.id, {
+      title: 'Hello',
+      topic: '',
+      description: '',
+    });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit lesson details' })).toHaveFocus();
+  });
+
+  it('drops the changes on Cancel', async () => {
+    const user = userEvent.setup();
+    api.get.mockResolvedValue(lesson);
+    render(<LessonEditor courseId={COURSE_ID} lessonId={lesson.id} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Edit lesson details' }));
+    await user.type(screen.getByRole('textbox', { name: 'Topic' }), 'Basics');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(api.update).not.toHaveBeenCalled();
+    expect(screen.queryByText('Basics')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Not set')).toHaveLength(2);
   });
 
   it('deletes the lesson after confirmation and goes back to the course', async () => {

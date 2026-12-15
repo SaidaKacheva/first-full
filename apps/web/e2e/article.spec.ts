@@ -22,7 +22,7 @@ async function saveArticle(page: Page, article: Article): Promise<void> {
 }
 
 async function openLesson(page: Page): Promise<void> {
-  await open(page, `/courses/${lesson.courseId}/lessons/${lesson.id}`);
+  await open(page, `/courses/${lesson.courseId}/lessons/${lesson.id}/article`);
 }
 
 async function select(textarea: Locator, text: string): Promise<void> {
@@ -50,6 +50,25 @@ test.beforeEach(async ({ page }, testInfo) => {
     data: {},
   });
   lesson = (await lessonResponse.json()) as Lesson;
+});
+
+test('opens the article from the lesson: "+ add" first, a pencil once there is one', async ({
+  page,
+}) => {
+  const lessonPath = `/courses/${lesson.courseId}/lessons/${lesson.id}`;
+  await open(page, lessonPath);
+  await page.getByRole('link', { name: 'Add article' }).click();
+  await expect(page).toHaveURL(new RegExp(`${lessonPath}/article$`));
+
+  await page.getByRole('button', { name: 'Add paragraph' }).click();
+  await page.getByRole('textbox', { name: 'Paragraph' }).fill('Hola means hello.');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Article saved.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to lesson' }).click();
+  await expect(page).toHaveURL(new RegExp(`${lessonPath}$`));
+  await expect(page.getByRole('link', { name: 'Edit article' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add article' })).toHaveCount(0);
 });
 
 test('writes an article with formatting, previews it and saves it', async ({ page }) => {
@@ -87,7 +106,7 @@ test('writes an article with formatting, previews it and saves it', async ({ pag
   await expect(preview.getByRole('note')).toHaveText('Tip: Smile when you say it.');
 
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Lesson saved.')).toBeVisible();
+  await expect(page.getByText('Article saved.')).toBeVisible();
 
   await page.reload();
   await expectBlockValues(page, [
@@ -121,7 +140,7 @@ test('adds an image and a video; the player loads only on Play', async ({ page, 
   await page.getByRole('textbox', { name: 'Video link' }).fill('https://youtu.be/dQw4w9WgXcQ');
   await expect(page.getByText('YouTube video', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Lesson saved.')).toBeVisible();
+  await expect(page.getByText('Article saved.')).toBeVisible();
 
   await page.reload();
   await page.getByRole('tab', { name: 'Preview' }).click();
@@ -159,7 +178,7 @@ test('opens article links outside the app', async ({ page, context }) => {
   await page.getByRole('link', { name: 'the guide' }).click();
 
   expect((await popupOpened).url()).toBe('https://example.com/guide');
-  await expect(page).toHaveURL(new RegExp(`/lessons/${lesson.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/lessons/${lesson.id}/article$`));
 });
 
 test('reorders and deletes blocks', async ({ page }) => {
@@ -174,7 +193,7 @@ test('reorders and deletes blocks', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete Block 3: Paragraph' }).click();
   await expectBlockValues(page, ['Second', 'First']);
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Lesson saved.')).toBeVisible();
+  await expect(page.getByText('Article saved.')).toBeVisible();
 
   await page.reload();
   await expectBlockValues(page, ['Second', 'First']);
@@ -196,7 +215,7 @@ test('asks before leaving with an unsaved article', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Add paragraph' }).click();
   await page.getByRole('textbox', { name: 'Paragraph' }).fill('Not saved yet');
-  await page.getByRole('link', { name: 'Back to course' }).click();
+  await page.getByRole('link', { name: 'Back to lesson' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
   await expect(dialog).toBeVisible();
@@ -213,7 +232,7 @@ test('keeps Save in view on a long lesson', async ({ page }) => {
   });
   await openLesson(page);
 
-  await expect(page.getByRole('textbox', { name: 'Title' })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1, name: 'Article' })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Save' })).toBeInViewport();
 });
 

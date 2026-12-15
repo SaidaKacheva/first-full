@@ -15,29 +15,41 @@ import { FillInBlanksEditor } from './components/FillInBlanksEditor/FillInBlanks
 import { TextAnswerEditor } from './components/TextAnswerEditor/TextAnswerEditor';
 import styles from './ExerciseForm.module.scss';
 
+/** What to do once the exercise is saved: which save button was used. */
+export const AFTER_SAVE = { BackToList: 'back_to_list', CreateNext: 'create_next' } as const;
+
+export type AfterSave = (typeof AFTER_SAVE)[keyof typeof AFTER_SAVE];
+
 interface ExerciseFormProps {
   exercise: Exercise;
   /** Saves the content; resolves to the exercise as the server stored it. */
   onSubmit: (content: ExerciseContent) => Promise<Exercise>;
+  /** Called after a successful save, with the button that asked for it. */
+  onSaved: (afterSave: AfterSave) => void;
 }
 
-/** The content of one exercise, edited for its type and saved with Save. */
-export function ExerciseForm({ exercise, onSubmit }: ExerciseFormProps) {
+/** The content of one exercise, edited for its type and saved with Save or "Save and create next". */
+export function ExerciseForm({ exercise, onSubmit, onSaved }: ExerciseFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  // Set by "Save and create next" just before it submits; any other submit is a plain Save.
+  const afterSaveRef = useRef<AfterSave>(AFTER_SAVE.BackToList);
   const [draft, setDraft] = useState(() => toDraft(exercise));
   // What the server has: unsaved changes are measured against it, and it moves on each save.
   const [savedDraft, setSavedDraft] = useState(() => toDraft(exercise));
   // How many times Save found errors; above 0 they are shown and kept up to date while typing.
   const [validationCount, setValidationCount] = useState(0);
   const [isJustSaved, setIsJustSaved] = useState(false);
-  const { isSubmitting, formError, submit } = useFormSubmit(async (content: ExerciseContent) => {
-    // The server stores trimmed texts, so the form shows what was saved, not what was typed.
-    const saved = toDraft(await onSubmit(content));
-    setDraft(saved);
-    setSavedDraft(saved);
-    setValidationCount(0);
-    setIsJustSaved(true);
-  });
+  const { isSubmitting, formError, submit } = useFormSubmit(
+    async ({ content, afterSave }: { content: ExerciseContent; afterSave: AfterSave }) => {
+      // The server stores trimmed texts, so the form shows what was saved, not what was typed.
+      const saved = toDraft(await onSubmit(content));
+      setDraft(saved);
+      setSavedDraft(saved);
+      setValidationCount(0);
+      setIsJustSaved(true);
+      onSaved(afterSave);
+    },
+  );
 
   const isDirty = !isSameDraft(draft, savedDraft);
   const { isLeaveDialogOpen, confirmLeave, cancelLeave } = useUnsavedChangesGuard(isDirty);
@@ -51,11 +63,13 @@ export function ExerciseForm({ exercise, onSubmit }: ExerciseFormProps) {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    const afterSave = afterSaveRef.current;
+    afterSaveRef.current = AFTER_SAVE.BackToList;
     if ('errors' in result) {
       setValidationCount((count) => count + 1);
       return;
     }
-    await submit(result.content);
+    await submit({ content: result.content, afterSave });
   }
 
   function renderEditor(current: ExerciseDraft) {
@@ -91,9 +105,22 @@ export function ExerciseForm({ exercise, onSubmit }: ExerciseFormProps) {
           ) : (
             <FormMessage message={statusMessage} tone={FORM_MESSAGE_TONE.Success} />
           )}
-          <Button type="submit" isLoading={isSubmitting}>
-            Save
-          </Button>
+          <div className={styles.buttons}>
+            {/* Not a submit button: Enter in a field "clicks" the first submit button, which must be Save. */}
+            <Button
+              variant="secondary"
+              disabled={isSubmitting}
+              onClick={() => {
+                afterSaveRef.current = AFTER_SAVE.CreateNext;
+                formRef.current?.requestSubmit();
+              }}
+            >
+              Save and create next
+            </Button>
+            <Button type="submit" isLoading={isSubmitting}>
+              Save
+            </Button>
+          </div>
         </div>
       </form>
       <ConfirmDialog

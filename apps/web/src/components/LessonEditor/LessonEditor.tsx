@@ -1,19 +1,21 @@
 'use client';
 
-import { ArrowLeft, Eye } from 'lucide-react';
+import { ArrowLeft, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
-import { ExerciseList } from '@/components/ExerciseList/ExerciseList';
 import { LessonForm } from '@/components/LessonForm/LessonForm';
 import { PageCard } from '@/components/PageCard/PageCard';
 import { getAuthErrorMessage } from '@/lib/api/auth';
 import { LOAD_STATUS } from '@/lib/api/loadStatus';
 
+import { useExerciseCount } from './common/useExerciseCount';
 import { useLesson } from './common/useLesson';
+import { LessonDetails } from './components/LessonDetails/LessonDetails';
+import { LessonSection } from './components/LessonSection/LessonSection';
 import styles from './LessonEditor.module.scss';
 
 interface LessonEditorProps {
@@ -21,16 +23,32 @@ interface LessonEditorProps {
   lessonId: string;
 }
 
-/** A lesson's page: its fields, saved with Save, its exercises, and deleting it. */
+/**
+ * A lesson's page: its title, topic and description, edited in place; links to the pages that edit
+ * its article and its practice; and deleting it.
+ */
 export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
   const router = useRouter();
   const { lesson, status, error, reload, save, remove } = useLesson(courseId, lessonId);
-  const [isFormDirty, setIsFormDirty] = useState(false);
+  const exerciseCount = useExerciseCount(lessonId);
+  const [isEditing, setIsEditing] = useState(false);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  // Skips moving focus on the first render: only an opened or closed form moves it.
+  const wasEditingRef = useRef(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // The form takes the focus when it opens and gives it back to the pencil when it closes.
+  useEffect(() => {
+    if (isEditing) detailsRef.current?.querySelector('input')?.focus();
+    else if (wasEditingRef.current) editButtonRef.current?.focus();
+    wasEditingRef.current = isEditing;
+  }, [isEditing]);
+
   const courseHref = `/courses/${courseId}`;
+  const lessonHref = `${courseHref}/lessons/${lessonId}`;
   const backLink = (
     <Link href={courseHref}>
       <ArrowLeft size={18} aria-hidden="true" />
@@ -56,18 +74,59 @@ export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
         title={lesson.title}
         backLink={backLink}
         actions={
-          // Shows the saved lesson; leaving with unsaved changes asks first, like any other link.
-          <Link
-            className={styles.previewLink}
-            href={`/courses/${courseId}/lessons/${lessonId}/preview`}
-          >
-            <Eye size={18} aria-hidden="true" />
-            Preview
-          </Link>
+          <div className={styles.actions}>
+            {/* Shows the saved lesson; leaving with unsaved changes asks first, like any other link. */}
+            <Link className={styles.previewLink} href={`${lessonHref}/preview`}>
+              <Eye size={18} aria-hidden="true" />
+              Preview
+            </Link>
+            {!isEditing && (
+              <button
+                ref={editButtonRef}
+                type="button"
+                className={styles.iconButton}
+                aria-label="Edit lesson details"
+                onClick={() => setIsEditing(true)}
+              >
+                <Pencil size={20} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         }
       >
-        <LessonForm lesson={lesson} onSubmit={save} onDirtyChange={setIsFormDirty} />
-        <ExerciseList courseId={courseId} lessonId={lessonId} hasUnsavedChanges={isFormDirty} />
+        <div ref={detailsRef}>
+          {isEditing ? (
+            <LessonForm
+              lesson={lesson}
+              onSubmit={save}
+              onSaved={() => setIsEditing(false)}
+              onCancel={() => setIsEditing(false)}
+            />
+          ) : (
+            <LessonDetails lesson={lesson} />
+          )}
+        </div>
+        <LessonSection
+          title="Article"
+          href={`${lessonHref}/article`}
+          hasContent={lesson.article.blocks.length > 0}
+          editLabel="Edit article"
+          addLabel="Add article"
+        />
+        <LessonSection
+          title="Practice"
+          href={`${lessonHref}/practice`}
+          // While the count is unknown, the pencil: it opens the same page either way.
+          hasContent={exerciseCount !== 0}
+          editLabel="Edit practice"
+          addLabel="Add practice"
+        >
+          {exerciseCount !== null && exerciseCount > 0 && (
+            <p className={styles.muted}>
+              {exerciseCount === 1 ? '1 exercise' : `${exerciseCount} exercises`}
+            </p>
+          )}
+        </LessonSection>
         <div className={styles.danger}>
           <Button
             variant="danger"

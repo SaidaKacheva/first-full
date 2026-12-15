@@ -52,14 +52,8 @@ const blanks: Exercise = {
   },
 };
 
-function renderList(hasUnsavedChanges = false) {
-  render(
-    <ExerciseList
-      courseId={COURSE_ID}
-      lessonId={LESSON_ID}
-      hasUnsavedChanges={hasUnsavedChanges}
-    />,
-  );
+function renderList() {
+  render(<ExerciseList courseId={COURSE_ID} lessonId={LESSON_ID} />);
 }
 
 function rowTexts(): string[] {
@@ -74,17 +68,12 @@ describe('ExerciseList', () => {
     vi.resetAllMocks();
   });
 
-  it('shows the empty state with a button per exercise type', async () => {
+  it('shows the empty state with one add button', async () => {
     api.list.mockResolvedValue([]);
     renderList();
 
     expect(await screen.findByText('No exercises yet.')).toBeInTheDocument();
-    const addGroup = screen.getByRole('group', { name: 'Add exercise' });
-    expect(
-      within(addGroup)
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['Single choice', 'Multiple choice', 'Typed answer', 'Fill in the blanks']);
+    expect(screen.getByRole('button', { name: 'Add exercise' })).toBeEnabled();
   });
 
   it('lists the exercises with their type and text, linked to their pages', async () => {
@@ -99,43 +88,52 @@ describe('ExerciseList', () => {
     ]);
   });
 
-  it('adds an exercise of the chosen type and opens it', async () => {
+  it('asks for the type, adds an exercise of it and opens it', async () => {
     const user = userEvent.setup();
     api.list.mockResolvedValue([]);
     api.create.mockResolvedValue(blanks);
     renderList();
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Add fill in the blanks exercise' }),
-    );
+    await user.click(await screen.findByRole('button', { name: 'Add exercise' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add exercise' });
+    expect(
+      within(dialog)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Single choice', 'Multiple choice', 'Typed answer', 'Fill in the blanks', 'Cancel']);
+    await user.click(within(dialog).getByRole('button', { name: 'Fill in the blanks' }));
 
     expect(api.create).toHaveBeenCalledWith(LESSON_ID, 'fill_in_blanks');
     expect(push).toHaveBeenCalledWith(`${LESSON_HREF}/exercises/${blanks.id}`);
   });
 
-  it('asks before adding an exercise while the lesson has unsaved changes', async () => {
+  it('adds nothing when the type popup is cancelled', async () => {
     const user = userEvent.setup();
     api.list.mockResolvedValue([]);
-    api.create.mockResolvedValue(typed);
-    renderList(true);
+    renderList();
 
-    await user.click(await screen.findByRole('button', { name: 'Add typed answer exercise' }));
-    const dialog = screen.getByRole('dialog', { name: 'Discard changes?' });
+    await user.click(await screen.findByRole('button', { name: 'Add exercise' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Add exercise' })).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+
     expect(api.create).not.toHaveBeenCalled();
-
-    await user.click(within(dialog).getByRole('button', { name: 'Discard' }));
-    expect(api.create).toHaveBeenCalledWith(LESSON_ID, 'text_answer');
+    expect(screen.queryByRole('dialog', { name: 'Add exercise' })).not.toBeInTheDocument();
   });
 
-  it('shows why adding failed', async () => {
+  it('shows in the popup why adding failed', async () => {
     const user = userEvent.setup();
     api.list.mockResolvedValue([]);
     api.create.mockRejectedValue(new NetworkError());
     renderList();
 
-    await user.click(await screen.findByRole('button', { name: 'Add typed answer exercise' }));
+    await user.click(await screen.findByRole('button', { name: 'Add exercise' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add exercise' });
+    await user.click(within(dialog).getByRole('button', { name: 'Typed answer' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No connection');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('No connection');
     expect(push).not.toHaveBeenCalled();
   });
 

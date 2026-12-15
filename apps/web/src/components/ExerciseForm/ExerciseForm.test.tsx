@@ -1,9 +1,9 @@
 import type { Exercise, ExerciseContent } from '@strainer/shared';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ExerciseForm } from './ExerciseForm';
+import { ExerciseForm, type AfterSave } from './ExerciseForm';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -28,13 +28,28 @@ function renderForm(content: ExerciseContent) {
   const onSubmit = vi.fn((saved: ExerciseContent) =>
     Promise.resolve<Exercise>({ ...meta, ...saved }),
   );
-  render(<ExerciseForm exercise={exercise} onSubmit={onSubmit} />);
-  return { onSubmit, user: userEvent.setup() };
+  const onSaved = vi.fn<(afterSave: AfterSave) => void>();
+  render(<ExerciseForm exercise={exercise} onSubmit={onSubmit} onSaved={onSaved} />);
+  return { onSubmit, onSaved, user: userEvent.setup() };
 }
 
 describe('ExerciseForm', () => {
+  it('reports which save button was used, and treats Enter as Save', async () => {
+    const { onSaved, user } = renderForm({
+      type: 'text_answer',
+      payload: { question: 'Hello?', acceptedAnswers: ['Hola'] },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Save and create next' }));
+    await waitFor(() => expect(onSaved).toHaveBeenLastCalledWith('create_next'));
+
+    await user.type(screen.getByRole('textbox', { name: 'Answer 1' }), '{Enter}');
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(2));
+    expect(onSaved).toHaveBeenLastCalledWith('back_to_list');
+  });
+
   it('saves a single choice with the newly marked correct option', async () => {
-    const { onSubmit, user } = renderForm({
+    const { onSubmit, onSaved, user } = renderForm({
       type: 'single_choice',
       payload: { question: 'Hello?', options, correctOptionId: A },
     });
@@ -47,6 +62,7 @@ describe('ExerciseForm', () => {
       payload: { question: 'Hello?', options, correctOptionId: B },
     });
     expect(await screen.findByText('Exercise saved.')).toBeInTheDocument();
+    expect(onSaved).toHaveBeenCalledWith('back_to_list');
   });
 
   it('adds and deletes options, keeping at least two', async () => {
