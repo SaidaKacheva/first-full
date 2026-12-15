@@ -1,6 +1,6 @@
 'use client';
 
-import type { Exercise, ExerciseType } from '@strainer/shared';
+import type { Exercise } from '@strainer/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { moveItem } from '@/components/SortableList/common/helpers';
@@ -13,7 +13,7 @@ function renumber(exercises: Exercise[]): Exercise[] {
   return exercises.map((exercise, index) => ({ ...exercise, position: index + 1 }));
 }
 
-/** A lesson's exercises: loading, adding, reordering (saved at once) and deleting. */
+/** A lesson's exercises: loading, reordering (saved at once) and deleting. */
 export function useExercises(lessonId: string) {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [status, setStatus] = useState<LoadStatus>(LOAD_STATUS.Loading);
@@ -52,22 +52,6 @@ export function useExercises(lessonId: string) {
     setReloadKey((key) => key + 1);
   }, []);
 
-  /** Creates an exercise from its template; null if it failed (the reason is in `actionError`). */
-  const add = useCallback(
-    async (type: ExerciseType): Promise<Exercise | null> => {
-      setActionError(null);
-      try {
-        const exercise = await exercisesApi.create(lessonId, type);
-        setExercises((current) => [...current, exercise]);
-        return exercise;
-      } catch (addError) {
-        setActionError(getAuthErrorMessage(addError));
-        return null;
-      }
-    },
-    [lessonId],
-  );
-
   // Optimistic: the list changes at once and goes back if saving fails. Moves are turned off while
   // a save runs, so two saves never race.
   const move = useCallback(
@@ -101,5 +85,5 @@ export function useExercises(lessonId: string) {
     setExercises((current) => renumber(current.filter((exercise) => exercise.id !== exerciseId)));
   }, []);
 
-  return { exercises, status, error, actionError, isReordering, reload, add, move, remove };
+  return { exercises, status, error, actionError, isReordering, reload, move, remove };
 }
