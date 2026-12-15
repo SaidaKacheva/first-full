@@ -82,12 +82,12 @@ test('opens the preview from the lesson and checks each exercise', async ({ page
 });
 
 test('checks all exercises at the end when the lesson says so', async ({ page }) => {
-  await open(page, lessonPath());
+  await open(page, `${lessonPath()}/practice`);
   await page
     .getByRole('combobox', { name: 'Answer checking' })
     .selectOption({ label: 'Check all at the end' });
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Lesson saved.')).toBeVisible();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await page.getByRole('link', { name: 'Back to lesson' }).click();
 
   await page.getByRole('link', { name: 'Preview' }).click();
   const choice = page.getByRole('article', { name: 'Exercise 1' });
