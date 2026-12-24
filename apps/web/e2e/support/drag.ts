@@ -69,3 +69,14 @@ export async function dragHandle(page: Page, handle: Locator, target: Locator): 
     await mouseDrag(page, handle, target);
   }
 }
+
+/**
+ * Waits until a keyboard drag that was just picked up listens for the arrow keys. dnd-kit's keyboard
+ * sensor starts the drag (and so the "Picked up" announcement) in the keydown that picks the item up,
+ * but adds its own keydown listener only in a `setTimeout` after it, so that keydown does not also
+ * drop the item. A timer set later with the same delay always runs after that one, so once it fires
+ * the sensor is listening.
+ */
+export async function waitForKeyboardSensor(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+}
