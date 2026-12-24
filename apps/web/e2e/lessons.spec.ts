@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Course, Lesson } from '@strainer/shared';
 
 import { open, signUp } from './support/auth';
-import { dragHandle } from './support/drag';
+import { dragHandle, waitForKeyboardSensor } from './support/drag';
 import { uniqueEmail } from './support/mailpit';
 import { expect, test } from './support/test';
 
@@ -96,12 +96,13 @@ test('reorders lessons with the keyboard', async ({ page }) => {
   await createLessons(page, ['Alpha', 'Beta', 'Gamma']);
   await open(page, `/courses/${courseId}`);
 
-  // Each key waits for the screen reader announcement, which also shows that the sensor is ready
-  // for the next key.
+  // Each key waits for its screen reader announcement before the next one.
   await waitForDragSupport(page);
   await page.getByRole('button', { name: 'Reorder Alpha' }).focus();
   await page.keyboard.press('Space');
   await expect(page.getByText('Picked up Alpha, position 1 of 3.')).toBeAttached();
+  // "Picked up" is announced before the sensor listens for the arrow keys.
+  await waitForKeyboardSensor(page);
   await page.keyboard.press('ArrowDown');
   await expect(page.getByText('Alpha is over position 2 of 3.')).toBeAttached();
   await page.keyboard.press('Space');
