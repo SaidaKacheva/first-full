@@ -1,0 +1,31 @@
+@use '../../../../styles/variables' as *;
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-2;
+}
+
+.label {
+  color: $color-text-muted;
+}
+
+.value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  // A description keeps the lines it was typed with.
+  white-space: pre-line;
+}
+
+.empty {
+  margin: 0;
+  color: $color-text-muted;
+  font-style: italic;
+}

@@ -1,0 +1,53 @@
+@use '../../../../styles/variables' as *;
+
+.section {
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $color-border;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-2;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+// Icon-only: no border or background, just a tap target around the icon.
+.iconLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  border-radius: $radius;
+  color: $color-icon-subtle;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
+.addLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-1;
+  min-height: $tap-target-min;
+  padding: 0 $space-2;
+  border-radius: $radius;
+  color: $color-primary;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

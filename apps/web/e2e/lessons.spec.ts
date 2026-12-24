@@ -53,12 +53,15 @@ test('adds a lesson and edits it', async ({ page }) => {
   // The new lesson opens on its own page.
   await expect(page).toHaveURL(new RegExp(`/courses/${courseId}/lessons/[0-9a-f-]{36}$`));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lesson 1');
+  await page.getByRole('button', { name: 'Edit lesson details' }).click();
   await page.getByRole('textbox', { name: 'Topic' }).fill('Hello and goodbye');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('Lesson saved.');
+  // Saved: the form closes and the details show the new topic.
+  await expect(page.getByRole('textbox', { name: 'Topic' })).toHaveCount(0);
+  await expect(page.getByText('Hello and goodbye')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Topic' })).toHaveValue('Hello and goodbye');
+  await expect(page.getByText('Hello and goodbye')).toBeVisible();
 
   await page.getByRole('link', { name: 'Back to course' }).click();
   await expect(lessonRows(page)).toHaveText(['1. Lesson 1Hello and goodbye']);
@@ -155,7 +158,8 @@ test('shows the offline state when the lessons cannot be loaded', async ({ page 
 
 test('lesson inputs are at least 16px to avoid iOS zoom on focus', async ({ page }) => {
   const [lesson] = await createLessons(page, ['Alpha']);
-  await page.goto(`/courses/${courseId}/lessons/${lesson?.id ?? ''}`);
+  await open(page, `/courses/${courseId}/lessons/${lesson?.id ?? ''}`);
+  await page.getByRole('button', { name: 'Edit lesson details' }).click();
 
   for (const name of ['Title', 'Topic', 'Description']) {
     const fontSize = await page

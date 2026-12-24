@@ -9,6 +9,33 @@
   border-top: 1px solid $color-border;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+}
+
+// Icon-only: no border or background, just a tap target around the icon.
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  padding: 0;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-icon-subtle;
+  cursor: pointer;
+  transition: $transition-color;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
 // A link that looks like a secondary button: it navigates, so it stays an <a>.
 .previewLink {
   display: inline-flex;
@@ -30,6 +57,7 @@
 }
 
 .muted {
+  margin: $space-1 0 0;
   color: $color-text-muted;
 }
 
